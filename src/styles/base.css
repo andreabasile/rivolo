@@ -102,6 +102,12 @@ svg.lucide { width: 20px; height: 20px; stroke-width: 1.75; flex: none; }
   background: var(--surface); border: 1px solid transparent; border-radius: var(--radius);
   transition: border-color var(--fast);
 }
+.select {
+  appearance: none; padding-right: 36px;
+  /* Mid grey: readable on both themes, as a data URI cannot use the tokens. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
 .textarea { min-height: 96px; resize: vertical; }
 .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--brand); }
 .input[aria-invalid='true'] { border-color: var(--danger); }

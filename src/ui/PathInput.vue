@@ -2,6 +2,7 @@
 import { ref, useId } from 'vue'
 import { get } from '@/lib/api'
 
+defineOptions({ inheritAttrs: false })
 /** Server path with directory suggestions (app/getDirectoryContent). */
 const { mode = 'dirs' } = defineProps<{ mode?: 'dirs' | 'files' | 'all'; placeholder?: string; disabled?: boolean }>()
 const model = defineModel<string>({ required: true })
@@ -18,6 +19,6 @@ async function suggest() {
 </script>
 
 <template>
-  <input v-model="model" class="input" :list="id" :placeholder :disabled autocomplete="off" autocapitalize="off" spellcheck="false" @input="suggest" @focus="suggest" />
+  <input v-bind="$attrs" v-model="model" class="input" :list="id" :placeholder :disabled autocomplete="off" autocapitalize="off" spellcheck="false" @input="suggest" @focus="suggest" />
   <datalist :id><option v-for="path in options" :key="path" :value="path" /></datalist>
 </template>

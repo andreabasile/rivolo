@@ -8,3 +8,5 @@
 - Strings: `src/locales/<area>.ts`, `defineMessages(en, it)` from `@/lib/i18n-define`, used as `t('area.key')`.
 - Logic with branches (parsers, tree building, filters) gets a small vitest file next to it.
 - `npm run dev` proxies `/api` to `QBT_URL` (default `http://localhost:18082`).
+- Areas: A torrents, B actions, C detail, D add and creator, E search, F rss, G settings, H system. Change another area through its owner.
+- Vite allows one dev server per checkout. For a second one, give it its own `cacheDir` and pass `--bypass-lock`.

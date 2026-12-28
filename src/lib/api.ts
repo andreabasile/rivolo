@@ -19,8 +19,12 @@ function encode(params: Params) {
 
 async function request(path: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(`api/v2/${path}`, { credentials: 'same-origin', ...init })
-  if (res.status === 403 && !path.startsWith('auth/')) authenticated.value = false
-  if (!res.ok) throw new ApiError(res.status, (await res.text()) || res.statusText)
+  if (!res.ok) {
+    const text = (await res.text()) || res.statusText
+    // Some actions also answer 403 with their own message; only the bare one means "no session".
+    if (res.status === 403 && text === 'Forbidden' && !path.startsWith('auth/')) authenticated.value = false
+    throw new ApiError(res.status, text)
+  }
   return res
 }
 

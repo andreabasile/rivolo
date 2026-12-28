@@ -10,6 +10,8 @@ export default defineConfig({
   // qBittorrent serves an alternative UI from <root>/public, before and after login.
   build: { outDir: 'dist/public', emptyOutDir: true },
   server: {
+    // Test instances write here constantly; watching it would reload the page.
+    watch: { ignored: ['**/.dev/**'] },
     proxy: {
       '/api': {
         target,

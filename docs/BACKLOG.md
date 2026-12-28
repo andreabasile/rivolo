@@ -19,6 +19,9 @@ Derived from the qBittorrent 5.3.2 source: 132 WebUI API actions, 233 writable p
 - [ ] A13 Header summary: global speeds, alternative-limit toggle, session paused banner; start all / stop all
 - [ ] A14 Smooth with 2000 torrents
 - [ ] A15 Empty states: no torrents, no match
+- [ ] A16 Honour the stock browser-side options: density, hide zero-count filters, full tracker URL, double-click actions
+- [ ] A17 Plain wording: tracker problems name the tracker; stalled torrents read differently from active ones; list filter not confused with torrent search
+- [ ] A18 Shift+Delete preselects file removal
 
 ## B. Torrent actions (`features/actions`, `locales/actions.ts`)
 - [ ] B1 Action sheet for one or many torrents, only valid actions shown
@@ -97,6 +100,9 @@ Derived from the qBittorrent 5.3.2 source: 132 WebUI API actions, 233 writable p
 - [ ] H11 Register as magnet handler
 - [ ] H12 Interface preferences synced through clientdata
 - [ ] H13 Document title with speeds; keyboard shortcuts
+- [ ] H14 Stock browser-side options: density, date format, hide zero-count filters, full tracker URL, double-click actions
+
+Left out on purpose (stock layout details with no equivalent here): top toolbar and status bar toggles, alternate row colours, virtual list toggle, one window per added torrent, panel sizes.
 
 ## Z. Release
 - [ ] Z1 End-to-end tests on phone and desktop, light and dark

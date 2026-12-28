@@ -19,7 +19,7 @@ if (typeof document !== 'undefined')
     document.documentElement.lang = lang.value
   })
 
-/** t('area.key', { n: 2 }) replaces {n}. With "one | many" text, n picks the form. */
+/** Looks up "area.key"; { n: 2 } replaces {n}. With "one | many" text, n picks the form. */
 export function t(key: string, params: Record<string, string | number> = {}): string {
   let text = dict[lang.value][key] ?? dict.en[key] ?? key
   if ('n' in params && text.includes(' | ')) text = text.split(' | ')[Number(params.n) === 1 ? 0 : 1]!

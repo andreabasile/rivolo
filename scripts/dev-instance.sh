@@ -22,8 +22,10 @@ for i in 1 2 3 4 5 6; do
   dd if=/dev/urandom of="$d/video $i.bin" bs=1048576 count=$((i * 3)) 2>/dev/null
   echo "sample $i" > "$d/readme.txt"; echo notes > "$d/extras/deep/notes $i.txt"
 done
-docker run -d --name "$name" -e PUID="$(id -u)" -e PGID="$(id -g)" -e WEBUI_PORT=8080 -p "127.0.0.1:$port:8080" \
-  -v "$root/config:/config" -v "$root/downloads:/downloads" lscr.io/linuxserver/qbittorrent:5.3.2 >/dev/null
+# The runtime may not see the freshly created folder yet, so try again once.
+run() { docker run -d --name "$name" -e PUID="$(id -u)" -e PGID="$(id -g)" -e WEBUI_PORT=8080 -p "127.0.0.1:$port:8080" \
+  -v "$root/config:/config" -v "$root/downloads:/downloads" lscr.io/linuxserver/qbittorrent:5.3.2 >/dev/null; }
+run || { docker rm -f "$name" >/dev/null 2>&1; sleep 2; run; }
 api="http://localhost:$port/api/v2"
 until curl -fs "$api/app/version" >/dev/null 2>&1; do sleep 1; done
 post() { path="$1"; shift; curl -fsS -o /dev/null "$api/$path" "$@"; }
