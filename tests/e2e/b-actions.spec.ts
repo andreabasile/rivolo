@@ -44,6 +44,16 @@ test.describe('one torrent', () => {
     await eventually(async () => (await get()).tags).toBe('favourite')
   })
 
+  test('Enter picks the category typed exactly, not one that contains it', async ({ page }) => {
+    for (const category of ['all films', 'films', 'films/classics']) await api.post('torrents/createCategory', { category })
+    await page.reload()
+    const menu = await actions(page, 'Alpha', 'Category')
+    await expect(button(menu, 'all films')).toBeVisible()
+    await menu.getByRole('textbox').fill('films')
+    await menu.getByRole('textbox').press('Enter')
+    await eventually(async () => (await get()).category).toBe('films')
+  })
+
   test('renames and comments', async ({ page }) => {
     const menu = await actions(page, 'Alpha', 'Name and comment')
     await expect(menu.getByLabel('Comment')).toHaveValue('first')

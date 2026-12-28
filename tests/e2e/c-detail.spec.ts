@@ -25,7 +25,7 @@ test('shows the general facts, and tabs survive reload and browser back', async 
   await expect(row(page, album.name)).toBeVisible()
 })
 
-test('starts and stops from the header', async ({ page }) => {
+test('starts and stops from the header @once', async ({ page }) => {
   await api.add(album)
   await open(page, `/torrent/${album.hash}`)
   await button(page, 'Start').click()
@@ -73,6 +73,22 @@ test.describe('files', () => {
   })
 })
 
+test('bulk rename shifts 1, 2, 3 to 2, 3, 4 without losing a file', async ({ page }) => {
+  const parts = makeTorrent('Parts', { files: { '1.txt': 101, '2.txt': 102, '3.txt': 103 } })
+  await api.add(parts)
+  await open(page, `/torrent/${parts.hash}/files`)
+  await button(page, 'Bulk rename').click()
+  const bulk = sheet(page, 'Bulk rename')
+  await bulk.getByRole('switch', { name: 'Regular expression' }).click()
+  await bulk.getByLabel('Search for').fill('\\d')
+  await bulk.getByLabel('Replace with').fill('$d')
+  await bulk.getByLabel('Count from').fill('2')
+  await button(bulk, 'Replace all (3)').click()
+  // The sizes tell which file is which.
+  await eventually(async () => (await api.get('torrents/files', { hash: parts.hash })).map((x: { name: string; size: number }) => [x.name, x.size]))
+    .toEqual([['Parts/2.txt', 101], ['Parts/3.txt', 102], ['Parts/4.txt', 103]])
+})
+
 test('downloads a finished file to this device', async ({ page }) => {
   await api.add(harbour, { stopped: false })
   await until(async () => (await api.torrent(harbour.hash))!.progress === 1)
@@ -86,6 +102,12 @@ test('adds, edits and removes trackers', async ({ page }) => {
   await api.add(album)
   await open(page, `/torrent/${album.hash}/trackers`)
   await button(page, 'Add').click()
+  await sheet(page, 'Add trackers').getByRole('textbox').fill('not a url')
+  await button(sheet(page, 'Add trackers'), 'Add').click()
+  await expect(page.getByRole('alert')).toContainText('Not a tracker address: not a url')
+  expect(await trackers()).toHaveLength(1)
+  // The form comes back with the text, ready to be corrected.
+  await expect(sheet(page, 'Add trackers').getByRole('textbox')).toHaveValue('not a url')
   await sheet(page, 'Add trackers').getByRole('textbox').fill('http://localhost:9/second\n\nhttp://localhost:9/third')
   await button(sheet(page, 'Add trackers'), 'Add').click()
   await eventually(async () => (await trackers()).length).toBe(3)
@@ -106,7 +128,7 @@ test('adds, edits and removes trackers', async ({ page }) => {
   await expect(page.getByText('No trackers.')).toBeVisible()
 })
 
-test('adds, edits and removes web seeds', async ({ page }) => {
+test('adds, edits and removes web seeds @once', async ({ page }) => {
   const seeds = async () => (await api.get('torrents/webseeds', { hash: album.hash })).map((x: { url: string }) => x.url)
   await api.add(album)
   await open(page, `/torrent/${album.hash}/webseeds`)

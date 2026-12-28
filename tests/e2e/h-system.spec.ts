@@ -5,17 +5,22 @@ import { makeTorrent } from './torrent'
 const alpha = makeTorrent('Alpha', { size: 1000 })
 const long = makeTorrent(`${'A.very.long.name.without.any.space.'.repeat(5)}and then some words`, { files: { [`${'deep'.repeat(40)}/${'file'.repeat(50)}.bin`]: 500 } })
 
-for (const colorScheme of ['light', 'dark'] as const)
-  test(`every screen opens from its address, ${colorScheme}`, async ({ page }) => {
+for (const [colorScheme, lang, home] of [['light', 'en', 'Torrents'], ['dark', 'it', 'Torrent']] as const)
+  test(`every screen opens from its address, ${colorScheme}, ${lang}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme })
+    await api.post('clientdata/store', { data: JSON.stringify({ 'rivolo.lang': lang }) })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1, name: home, exact: true })).toBeVisible()
     await api.add(long, { tags: 'x'.repeat(80), category: 'y'.repeat(80) })
     await api.post('rss/addFeed', { url: 'http://localhost:8080/fixtures/feed.xml', path: 'z'.repeat(90) })
     const torrent = ['general', 'files', 'trackers', 'peers', 'webseeds'].map((tab) => `/torrent/${long.hash}/${tab}`)
     const settings = ['', '/behavior', '/downloads', '/connection', '/speed', '/bittorrent', '/rss', '/web', '/advanced'].map((x) => `/settings${x}`)
     for (const path of ['/', ...torrent, '/search', '/rss', '/rss/rules', ...settings, '/creator', '/more', '/transfer', '/statistics', '/log', '/cookies', '/about', '/appearance']) {
-      await open(page, path)
+      await page.goto(`/#${path}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      await expect(page.locator('main').getByText('Loading…')).toHaveCount(0)
+      await expect(page.locator('main').getByText(/^(Loading|Caricamento)…$/)).toHaveCount(0)
+      // A missing translation shows its key.
+      expect(await page.locator('body').innerText()).not.toMatch(/\b(torrents|actions|detail|add|creator|search|rss|settings|system|common|chart)\.[a-zA-Z_]\w+/)
       await test.step(`no sideways scroll on ${path}`, () => expectNoSidewaysScroll(page))
     }
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme)
@@ -61,7 +66,7 @@ test('shows statistics from the server', async ({ page }) => {
   for (const text of ['All-time download', 'Session waste', 'Read cache hits', 'Queued I/O jobs']) await expect(page.getByText(text)).toBeVisible()
 })
 
-test('searches the log and filters it by level', async ({ page }) => {
+test('searches the log and filters it by level @once', async ({ page }) => {
   // The log outlives the test, so this name must be new every time.
   const fresh = makeTorrent(`Logged ${Date.now()}`)
   await api.add(fresh)
@@ -131,7 +136,7 @@ test('hides a section from the menu', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'RSS' })).toHaveCount(0)
 })
 
-test('says when the server is gone and recovers by itself', async ({ page, context }) => {
+test('says when the server is gone and recovers by itself @once', async ({ page, context }) => {
   await open(page)
   await context.setOffline(true)
   await expect(page.getByText('Connection lost, retrying…')).toBeVisible()
@@ -141,7 +146,22 @@ test('says when the server is gone and recovers by itself', async ({ page, conte
   await expect(row(page, 'Alpha')).toBeVisible()
 })
 
-test('waits for a server that is not up yet', async ({ page }) => {
+test('goes on by itself after qBittorrent restarts @once', async ({ page }) => {
+  const launched = async () => (await api.get('app/processInfo').catch(() => null))?.launch_time
+  const before = await launched()
+  await api.add(alpha)
+  await open(page)
+  await expect(row(page, 'Alpha')).toBeVisible()
+  // Launch times are whole seconds: a restart within the same one could not be told apart.
+  await until(async () => Date.now() / 1000 > before + 2)
+  await api.post('app/shutdown')
+  await until(async () => ![undefined, before].includes(await launched()), 25_000)
+  await api.add(harbour)
+  await expect(row(page, harbour.name)).toBeVisible()
+  await expect(row(page, 'Alpha')).toBeVisible()
+})
+
+test('waits for a server that is not up yet @once', async ({ page }) => {
   await page.route('**/api/v2/**', (route) => route.abort())
   await page.goto('/')
   await expect(page.getByText('qBittorrent is not responding. Trying again…')).toBeVisible()
@@ -149,7 +169,7 @@ test('waits for a server that is not up yet', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 })
 
-test('shuts qBittorrent down after asking, and notices when it is back', async ({ page }) => {
+test('shuts qBittorrent down after asking, and notices when it is back @once', async ({ page }) => {
   await open(page, '/more')
   await button(page, 'Shut down qBittorrent').click()
   await confirm(page, 'Shut down qBittorrent?', 'Cancel')

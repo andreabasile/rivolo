@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { api } from './server'
-import { button, confirm, expect, open, sheet, test } from './test'
+import { button, confirm, eventually, expect, open, sheet, test } from './test'
 
 const section = async (page: Page, id: string) => {
   await open(page, `/settings/${id}`)
@@ -60,7 +60,7 @@ test('says which values qBittorrent did not accept', async ({ page }) => {
   expect((await api.prefs()).banned_IPs).toBe('203.0.113.9')
 })
 
-test('keeps the edits and shows the reason when qBittorrent refuses to save', async ({ page }) => {
+test('keeps the edits and shows the reason when qBittorrent refuses to save @once', async ({ page }) => {
   await section(page, 'behavior')
   await entry(page, 'app_instance_name').getByRole('textbox').fill('Attic')
   await page.route('**/app/setPreferences', (route) => route.fulfill({ status: 400, body: 'Broken on purpose' }))
@@ -69,6 +69,28 @@ test('keeps the edits and shows the reason when qBittorrent refuses to save', as
   await expect(entry(page, 'app_instance_name').getByRole('textbox')).toHaveValue('Attic')
   await button(page, 'Discard').click()
   await expect(entry(page, 'app_instance_name').getByRole('textbox')).toHaveValue('')
+})
+
+test('keeps what is typed while a slow save is under way', async ({ page }) => {
+  await section(page, 'behavior')
+  const field = entry(page, 'app_instance_name').getByRole('textbox')
+  let release = () => {}
+  const held = new Promise<void>((done) => (release = done))
+  await page.route('**/app/setPreferences', async (route) => {
+    await held
+    await route.continue()
+  })
+  await field.fill('Attic')
+  const sent = page.waitForRequest('**/app/setPreferences')
+  await save(page)
+  await sent
+  await field.fill('Attic two')
+  release()
+  await eventually(async () => (await api.prefs()).app_instance_name).toBe('Attic')
+  await expect(button(page, 'Save')).toBeEnabled()
+  await expect(field).toHaveValue('Attic two')
+  await save(page)
+  await eventually(async () => (await api.prefs()).app_instance_name).toBe('Attic two')
 })
 
 test('asks before leaving with unsaved changes', async ({ page }) => {

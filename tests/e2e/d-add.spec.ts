@@ -59,7 +59,7 @@ test('adds a file after choosing its contents, then reports a duplicate', async 
   expect(await api.torrents()).toHaveLength(1)
 })
 
-test('adds several links at once and downloads one from the web', async ({ page }) => {
+test('adds several links at once and downloads one from the web @once', async ({ page }) => {
   await open(page)
   await button(page, 'Add torrent').first().click()
   await form(page).getByRole('textbox', { name: 'Links' }).fill(`${LOCAL}/${harbour.name}.torrent\n${album.magnet}\nrubbish`)
@@ -99,7 +99,7 @@ test('creates a torrent and downloads it', async ({ page }) => {
   await eventually(() => api.get('torrentcreator/status')).toEqual([])
 })
 
-test('explains why a torrent could not be created', async ({ page }) => {
+test('explains why a torrent could not be created @once', async ({ page }) => {
   await open(page, '/creator')
   await button(page, 'New torrent').first().click()
   await sheet(page, 'New torrent').getByLabel('File or folder to share').fill('/downloads/does not exist')
@@ -113,5 +113,6 @@ test('downloads Big Buck Bunny metadata from real peers @network', async ({ page
   await open(page)
   await button(page, 'Add torrent').first().click()
   await form(page).getByRole('textbox', { name: 'Links' }).fill('magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny&tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337')
-  await expect(form(page).getByRole('listitem')).toContainText('MiB', { timeout: 100_000 })
+  await form(page).getByRole('button', { name: /^Big Buck Bunny/ }).click()
+  await expect(sheet(page, 'Big Buck Bunny').getByText('Big Buck Bunny.mp4')).toBeVisible({ timeout: 100_000 })
 })

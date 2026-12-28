@@ -25,8 +25,7 @@ test('adds, edits and removes a feed and a folder', async ({ page }) => {
   await form.getByLabel('Name').fill('News')
   await button(form, 'Add').click()
   await eventually(async () => (await items()).News?.url).toBe(url)
-  // Automatic updates are off in a new qBittorrent, so nothing is fetched until asked.
-  await button(page, 'Update all').click()
+  // A new feed is fetched at once, even with automatic updates off.
   await expect(page.locator('main').getByRole('link', { name: /News.*2 unread/ })).toBeVisible()
 
   await button(page, 'Add').first().click()
@@ -94,7 +93,7 @@ test('a rule downloads the matching article by itself', async ({ page, phone }) 
   expect(await api.torrents()).toHaveLength(1)
 })
 
-test('switches, clones, exports and removes rules', async ({ page }) => {
+test('switches, clones, exports and removes rules @once', async ({ page }) => {
   await api.post('rss/setRule', { ruleName: 'Lamps', ruleDef: JSON.stringify({ enabled: true, mustContain: 'lamp' }) })
   await open(page, '/rss/rules')
   await page.getByRole('switch', { name: 'Enable Lamps' }).click()

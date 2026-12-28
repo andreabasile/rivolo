@@ -9,7 +9,7 @@ const search = async (page: Parameters<typeof sheet>[0], text: string) => {
   await button(page.getByRole('search'), 'Search').click()
 }
 
-test('installs, disables and removes a plugin', async ({ page }) => {
+test('installs, disables and removes a plugin @once', async ({ page }) => {
   await open(page, '/search')
   await expect(page.getByText('No search plugins yet')).toBeVisible()
   await button(page, 'Install a plugin').click()
@@ -51,7 +51,7 @@ test.describe('with a plugin', () => {
     await expect(button(page, 'Sent to qBittorrent')).toBeDisabled()
   })
 
-  test('downloads with options, through the add sheet', async ({ page }) => {
+  test('downloads with options, through the add sheet @once', async ({ page }) => {
     await search(page, 'film')
     await result(page, 'Lighthouse film').getByRole('button', { name: /Lighthouse film/ }).first().click()
     await button(sheet(page, 'Details'), 'Download with options…').click()

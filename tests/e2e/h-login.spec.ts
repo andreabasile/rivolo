@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { api, BASE_URL } from './server'
-import { button, expect, open, row, test } from './test'
+import { actions, button, expect, open, row, sheet, test } from './test'
 import { makeTorrent } from './torrent'
 
 const alpha = makeTorrent('Alpha')
@@ -48,7 +48,17 @@ test('a session that ends asks to sign in and comes back to the same screen', as
   await expect(page.getByRole('tab', { name: 'Files', selected: true })).toBeVisible()
 })
 
-test('says so when the address is blocked', async ({ page }) => {
+test('a question left open does not cover the sign-in page @once', async ({ page, context }) => {
+  await page.goto('/')
+  await login(page, 'correct horse')
+  await button(await actions(page, 'Alpha'), 'Remove').click()
+  await expect(sheet(page, 'Remove torrent?')).toBeVisible()
+  await context.clearCookies()
+  await expect(page.locator('#username')).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('says so when the address is blocked @once', async ({ page }) => {
   // Stubbed: a real block would also lock out the tests.
   await page.route('**/auth/login', (route) => route.fulfill({ status: 403, body: 'Your IP address has been banned' }))
   await page.goto('/')
@@ -56,7 +66,7 @@ test('says so when the address is blocked', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('Too many failed attempts')
 })
 
-test('says that logging out changes nothing where no password is asked', async ({ page }) => {
+test('says that logging out changes nothing where no password is asked @once', async ({ page }) => {
   await page.goto('/')
   await login(page, 'correct horse')
   await expect(row(page, 'Alpha')).toBeVisible()

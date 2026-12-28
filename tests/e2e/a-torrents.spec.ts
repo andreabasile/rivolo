@@ -138,6 +138,34 @@ test.describe('three torrents', () => {
   })
 })
 
+test('a category deleted elsewhere never widens what its menu acts on', async ({ page, phone }) => {
+  await api.post('torrents/createCategory', { category: 'films' })
+  await api.add(alpha, { category: 'films' })
+  await api.add(gamma, { stopped: false })
+  await open(page)
+  const panel = await filterPanel(page, phone)
+  const openMenu = async () => {
+    await button(panel, 'films').click()
+    await button(panel, 'Actions for films').click()
+  }
+  await openMenu()
+  await expect(sheet(page, 'films')).toContainText('On the 1 torrent listed')
+  await api.post('torrents/removeCategories', { categories: 'films' })
+  await expect(sheet(page, 'films')).toHaveCount(0)
+  expect((await api.torrent(gamma.hash))!.state).toBe('stalledDL')
+
+  // The same while the question about removing is already open.
+  await api.post('torrents/createCategory', { category: 'films' })
+  await api.post('torrents/setCategory', { hashes: alpha.hash, category: 'films' })
+  await openMenu()
+  await button(sheet(page, 'films'), 'Remove torrents').click()
+  await expect(sheet(page, 'Remove torrent?')).toContainText('Alpha')
+  await api.post('torrents/removeCategories', { categories: 'films' })
+  await expect(page.getByRole('button', { name: 'films', exact: true, includeHidden: true })).toHaveCount(0)
+  await confirm(page, 'Remove torrent?', 'Remove')
+  await eventually(async () => (await api.torrents()).map((x) => x.name)).toEqual(['Gamma'])
+})
+
 test('manages categories and tags', async ({ page, phone }) => {
   await open(page)
   const panel = await filterPanel(page, phone)
@@ -177,6 +205,20 @@ test('manages categories and tags', async ({ page, phone }) => {
   await button(panel, 'Remove 2 unused').click()
   await confirm(page, 'Remove unused tags?', 'Remove')
   await eventually(() => api.get('torrents/tags')).toEqual([])
+})
+
+test('browser back closes a sheet before leaving the page', async ({ page }) => {
+  await api.add(alpha)
+  await open(page, '/more')
+  await open(page)
+  await button(page, 'Actions for Alpha').click()
+  await expect(sheet(page, 'Alpha')).toBeVisible()
+  await page.goBack()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(button(page, 'Actions for Alpha')).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1, name: 'Torrents' })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: 'More' })).toBeVisible()
 })
 
 test('an empty list offers to add a torrent', async ({ page }) => {
