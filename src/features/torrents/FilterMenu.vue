@@ -4,11 +4,12 @@ export interface FilterItem { kind: 'status' | 'category' | 'tag' | 'tracker'; i
 <script setup lang="ts">
 import { computed } from 'vue'
 import { ChevronsRight, FolderPlus, Pencil, Play, Square, Trash2, Unlink } from 'lucide-vue-next'
+import { removeTorrents, startTorrents, stopTorrents } from '@/features/actions'
 import { t } from '@/lib/i18n'
 import MenuItem from '@/ui/MenuItem.vue'
 import Sheet from '@/ui/Sheet.vue'
 import { counts, visible } from './list'
-import { forceStart, remove, removeCategories, removeTags, removeTracker, start, stop } from './mutations'
+import { forceStart, removeCategories, removeTags, removeTracker } from './mutations'
 
 const { item } = defineProps<{ item: FilterItem }>()
 const emit = defineEmits<{ close: []; category: [{ name: string; edit: boolean }] }>()
@@ -35,10 +36,10 @@ const deleteTag = () => run(() => removeTags([item.id], t('torrents.removeTagTex
     <MenuItem v-if="isHost" :icon="Unlink" danger :label="t('torrents.removeTracker')" @click="run(() => removeTracker(item.id))" />
 
     <h3>{{ t('torrents.onShown', { n }) }}</h3>
-    <MenuItem :icon="Play" :label="t('torrents.start')" :disabled="!n" @click="bulk(start)" />
+    <MenuItem :icon="Play" :label="t('torrents.start')" :disabled="!n" @click="bulk(startTorrents)" />
     <MenuItem :icon="ChevronsRight" :label="t('torrents.forceStart')" :disabled="!n" @click="bulk(forceStart)" />
-    <MenuItem :icon="Square" :label="t('torrents.stop')" :disabled="!n" @click="bulk(stop)" />
-    <MenuItem :icon="Trash2" danger :label="t('torrents.removeTorrents')" :disabled="!n" @click="bulk(remove)" />
+    <MenuItem :icon="Square" :label="t('torrents.stop')" :disabled="!n" @click="bulk(stopTorrents)" />
+    <MenuItem :icon="Trash2" danger :label="t('torrents.removeTorrents')" :disabled="!n" @click="bulk((hashes) => removeTorrents(hashes))" />
   </Sheet>
 </template>
 

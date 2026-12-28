@@ -6,7 +6,6 @@ import { t } from '@/lib/i18n'
 import PathInput from '@/ui/PathInput.vue'
 import Toggle from '@/ui/Toggle.vue'
 import NumberInput from './controls/NumberInput.vue'
-import Picker from './controls/Picker.vue'
 import SecretInput from './controls/SecretInput.vue'
 import { blockedBy, change, read, validate } from './draft'
 import { byKey, type Build, type Entry } from './schema'
@@ -69,28 +68,27 @@ const hidden = computed(() => entry.readonly && !appPrefs.value[entry.key])
     <div class="main grow">
       <Toggle v-if="entry.type === 'toggle'" v-model="value" :label :hint="hint || undefined" :disabled />
       <a v-else-if="entry.type === 'link'" class="link" :href="link!.href">{{ label }}</a>
-      <!-- PathInput has two root elements and takes no id, so its label wraps it. -->
-      <component :is="entry.type === 'path' ? 'label' : 'div'" v-else class="pair" :class="{ inline, wide: entry.wide }">
+      <div v-else class="pair" :class="{ inline, wide: entry.wide }">
         <div v-if="!entry.untitled || hint" class="text">
-          <component :is="entry.type === 'path' ? 'span' : 'label'" v-if="!entry.untitled" :for="entry.type === 'path' ? undefined : id" class="label" :class="{ dim: disabled }">{{ label }}</component>
+          <label v-if="!entry.untitled" :for="id" class="label" :class="{ dim: disabled }">{{ label }}</label>
           <span v-if="hint" :id="`${id}-hint`" class="muted small hint">{{ hint }}</span>
         </div>
         <div class="control" :aria-describedby="error ? `${id}-error` : hint ? `${id}-hint` : undefined">
-          <Picker v-if="entry.type === 'select'" :id v-model="value" :disabled>
+          <select class="select" v-if="entry.type === 'select'" :id v-model="value" :disabled>
             <option v-for="option in options" :key="String(option.value)" :value="option.value">{{ option.text }}</option>
-          </Picker>
+          </select>
           <template v-else-if="entry.type === 'number'">
             <button v-if="entry.random" type="button" class="btn" :disabled @click="randomPort">{{ t('settings.random') }}</button>
             <NumberInput :id v-model="value" class="field" :scale="entry.scale" :special="entry.special" :decimal="entry.decimal" :unit="entry.unit" :placeholder :disabled :invalid="!!error" />
           </template>
           <input v-else-if="entry.type === 'time'" :id v-model="time" class="input num" type="time" required :disabled />
-          <PathInput v-else-if="entry.type === 'path'" v-model="value" :mode="entry.files ? 'all' : 'dirs'" :placeholder :disabled />
+          <PathInput v-else-if="entry.type === 'path'" :id v-model="value" :mode="entry.files ? 'all' : 'dirs'" :placeholder :disabled :aria-invalid="!!error || undefined" />
           <SecretInput v-else-if="entry.type === 'secret'" :id v-model="value" :placeholder :disabled :invalid="!!error" />
           <textarea v-else-if="entry.type === 'lines'" :id v-model="value" class="textarea mono" rows="4" autocapitalize="off" spellcheck="false" :placeholder :disabled :readonly="entry.readonly" />
           <input v-else-if="entry.type === 'text'" :id v-model="value" class="input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" :placeholder :disabled :aria-invalid="!!error || undefined" />
           <component :is="entry.component" v-else :id :entry :disabled />
         </div>
-      </component>
+      </div>
       <p v-if="error" :id="`${id}-error`" class="error small" role="alert">{{ error }}</p>
       <a v-if="link && entry.type !== 'link' && !disabled" class="more small" :href="link.href" target="_blank" rel="noreferrer">{{ link.label }}</a>
     </div>
@@ -110,14 +108,14 @@ const hidden = computed(() => entry.readonly && !appPrefs.value[entry.key])
 .control { display: flex; flex-direction: column; min-width: 0; }
 .inline { flex-direction: row; align-items: center; gap: var(--s4); }
 .inline .text { flex: 1; min-width: 0; padding: 0; }
-.inline .control { flex-direction: row; gap: var(--s2); flex: none; width: 148px; }
+.inline .control { flex-direction: row; gap: var(--s2); flex: none; width: 160px; }
 .inline .control:has(.btn) { width: auto; }
-.inline .field { width: 148px; }
+.inline .field { width: 160px; }
 .inline.wide { flex-direction: column; align-items: stretch; gap: 6px; }
 .inline.wide .text { padding-top: 6px; }
 .text:not(:has(.label)) { padding: 0; }
 .inline.wide .control { width: 100%; }
-textarea:disabled, input:disabled { opacity: 0.45; }
+select:disabled, textarea:disabled, input:disabled { opacity: 0.45; }
 .textarea { line-height: 1.5; font-size: 16px; }
 .error { color: var(--danger); margin-top: var(--s1); }
 .inline ~ .error { text-align: right; }

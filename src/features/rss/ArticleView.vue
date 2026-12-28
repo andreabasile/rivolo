@@ -41,8 +41,8 @@ const srcdoc = computed(() => {
       </div>
       <p v-if="link && !isHttp(link)" class="muted small">{{ t('rss.blockedLink') }}</p>
     </header>
-    <!-- Untrusted HTML: never add allow-scripts or allow-same-origin. -->
-    <iframe v-if="srcdoc" :key="entry.key + theme" sandbox="allow-popups" referrerpolicy="no-referrer" :srcdoc :title="t('rss.articleBody')" />
+    <!-- Untrusted HTML: never add allow-scripts, allow-same-origin, allow-forms or allow-top-navigation. -->
+    <iframe v-if="srcdoc" :key="entry.key + theme" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc :title="t('rss.articleBody')" />
     <p v-else class="muted">{{ t('rss.noDescription') }}</p>
   </article>
 </template>

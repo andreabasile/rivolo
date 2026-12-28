@@ -53,7 +53,7 @@ async function save() {
     <Toggle v-model="auto" :label="t('actions.auto')" :hint="autoHint" />
     <template v-if="!auto">
       <Field :label="t('actions.savePath')" :error="missing ? t('actions.savePathEmpty') : undefined" :hint="t(oldSave === undefined ? 'actions.keepMixed' : 'actions.savePathHint')">
-        <PathInput v-model="savePath" :placeholder="oldSave === undefined ? t('actions.mixed') : undefined" />
+        <PathInput v-model="savePath" :required="oldSave !== undefined" :placeholder="oldSave === undefined ? t('actions.mixed') : undefined" />
       </Field>
       <Field v-if="!torrents.every(isFinished)" :label="t('actions.downloadPath')" :hint="t(oldDownload === undefined ? 'actions.keepMixed' : 'actions.downloadPathHint')">
         <PathInput v-model="downloadPath" :placeholder="oldDownload === undefined ? t('actions.mixed') : undefined" />

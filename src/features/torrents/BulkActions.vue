@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { Ellipsis, Play, Square, Trash2 } from 'lucide-vue-next'
-import { openActions } from '@/features/actions'
+import { openActions, removeTorrents, startTorrents, stopTorrents } from '@/features/actions'
 import { t } from '@/lib/i18n'
 import { clearSelection, selected } from './list'
-import { remove, start, stop } from './mutations'
 
 async function removeSelected() {
-  if (await remove(selected.value)) clearSelection()
+  if (await removeTorrents(selected.value)) clearSelection()
 }
 </script>
 
 <template>
   <div class="bulk" role="toolbar" :aria-label="t('torrents.selected', { n: selected.length })">
-    <button type="button" :disabled="!selected.length" @click="start(selected)"><Play aria-hidden="true" />{{ t('torrents.start') }}</button>
-    <button type="button" :disabled="!selected.length" @click="stop(selected)"><Square aria-hidden="true" />{{ t('torrents.stop') }}</button>
+    <button type="button" :disabled="!selected.length" @click="startTorrents(selected)"><Play aria-hidden="true" />{{ t('torrents.start') }}</button>
+    <button type="button" :disabled="!selected.length" @click="stopTorrents(selected)"><Square aria-hidden="true" />{{ t('torrents.stop') }}</button>
     <button type="button" class="danger" :disabled="!selected.length" @click="removeSelected"><Trash2 aria-hidden="true" />{{ t('common.remove') }}</button>
     <button type="button" :disabled="!selected.length" @click="openActions(selected)"><Ellipsis aria-hidden="true" />{{ t('common.more') }}</button>
   </div>

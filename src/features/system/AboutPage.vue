@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ExternalLink } from 'lucide-vue-next'
 import { get } from '@/lib/api'
-import { date, duration } from '@/lib/format'
+import { date, elapsed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import Empty from '@/ui/Empty.vue'
 import Page from '@/ui/Page.vue'
@@ -51,7 +51,7 @@ const links = computed(() => [
       <div class="cols">
         <div class="col">
           <Facts :title="t('system.process')" :items="[
-            { label: t('system.running'), value: duration(now / 1000 - info.launch) },
+            { label: t('system.running'), value: elapsed(now / 1000 - info.launch) },
             { label: t('system.startedAt'), value: date(info.launch) },
             { label: t('system.platform'), value: `${platforms[info.build.platform] ?? info.build.platform}, ${info.build.bitness}-bit` },
           ]" />

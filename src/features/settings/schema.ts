@@ -140,7 +140,7 @@ export const sections: Section[] = [
       { title: 'g_adding', entries: [
         select('torrent_content_layout', [['Original', 'layoutOriginal'], ['Subfolder', 'layoutSubfolder'], ['NoSubfolder', 'layoutNoSubfolder']], { wide: true }),
         toggle('add_stopped_enabled'),
-        select('torrent_stop_condition', [['None', 'stopNone'], ['MetadataReceived', 'stopMetadata'], ['FilesChecked', 'stopChecked']]),
+        select('torrent_stop_condition', [['None', 'stopNone'], ['MetadataReceived', 'stopMetadata'], ['FilesChecked', 'stopChecked']], { wide: true }),
         toggle('add_to_top_of_queue'),
         toggle('merge_trackers', { hint: true }),
         select('auto_delete_mode', [[0, 'keepTorrentFile'], [1, 'deleteAdded'], [2, 'deleteAlways']], { wide: true }),
@@ -277,7 +277,7 @@ export const sections: Section[] = [
         number('max_ratio', 0, { max: 9998, decimal: true, special: -1, empty: 'noLimit' }),
         number('max_seeding_time', 0, { max: 9999999, unit: 'min', special: -1, empty: 'noLimit' }),
         number('max_inactive_seeding_time', 0, { max: 9999999, unit: 'min', special: -1, empty: 'noLimit' }),
-        select('share_limits_mode', [['MatchAny', 'matchAny'], ['MatchAll', 'matchAll']], anyShareLimit),
+        select('share_limits_mode', [['MatchAny', 'matchAny'], ['MatchAll', 'matchAll']], { wide: true, ...anyShareLimit }),
         select('max_ratio_act', [[0, 'actStop'], [1, 'actRemove'], [3, 'actRemoveFiles'], [2, 'actSuperSeed']], { wide: true, ...anyShareLimit }),
       ] },
       { title: 'g_trackers', entries: [
@@ -412,7 +412,7 @@ export const sections: Section[] = [
         toggle('enable_multi_connections_from_same_peer_id', { only: lt('2.0.13'), doc: 'allow_multiple_connections_per_pid' }),
         toggle('block_peers_on_privileged_ports', { doc: 'no_connect_privileged_ports' }),
         select('upload_slots_behavior', [[0, 'fixedSlots'], [1, 'rateBased']], { wide: true, doc: 'choking_algorithm' }),
-        select('upload_choking_algorithm', [[0, 'roundRobin'], [1, 'fastestUpload'], [2, 'antiLeech']], { doc: 'seed_choking_algorithm' }),
+        select('upload_choking_algorithm', [[0, 'roundRobin'], [1, 'fastestUpload'], [2, 'antiLeech']], { wide: true, doc: 'seed_choking_algorithm' }),
         number('peer_turnover', 0, { max: 100, unit: '%', doc: 'peer_turnover' }),
         number('peer_turnover_cutoff', 0, { max: 100, unit: '%', doc: 'peer_turnover' }),
         number('peer_turnover_interval', 30, { max: 3600, unit: 's', doc: 'peer_turnover' }),

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, shallowRef } from 'vue'
-import { ChevronDown, ChevronRight, Copy, Download, Ellipsis, File, Folder, Link, ListChecks, Pencil, Replace } from 'lucide-vue-next'
+import { ChevronDown, ChevronRight, Copy, Download, Ellipsis, File, Folder, Link, ListChecks, Pencil, TextCursorInput } from 'lucide-vue-next'
 import { downloadUrl, get, post } from '@/lib/api'
 import { ask, attempt, copy, toast } from '@/lib/feedback'
 import { bytes, percent } from '@/lib/format'
@@ -15,7 +15,7 @@ import ListHead from './ListHead.vue'
 import LoadState from './LoadState.vue'
 import SelectionBar from './SelectionBar.vue'
 import VirtualList from './VirtualList.vue'
-import { MIXED, buildTree, compareNodes, fileNode, flatten, initiallyExpanded, joinPath, matchesFilter, parentPath, type FileNode, type FileSort, type TorrentFile } from './file-tree'
+import { MIXED, buildTree, compareNodes, elide, fileNode, flatten, initiallyExpanded, joinPath, matchesFilter, parentPath, type FileNode, type FileSort, type TorrentFile } from './file-tree'
 import { isDesktop } from './media'
 import { usePoll } from './poll'
 import { useSelection } from './selection'
@@ -92,6 +92,7 @@ async function setPriority(ids: number[], priority: number) {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 400)).then(reload)
 
 async function rename(node: FileNode) {
+  targets.value = null
   const answer = await ask({
     title: t(node.isFolder ? 'detail.renameFolder' : 'detail.renameFile'), confirm: t('common.rename'),
     input: { label: t('detail.newName'), value: node.name },
@@ -147,7 +148,7 @@ async function onRenamed() {
   <div v-else class="files" :class="{ selecting }">
     <div class="row tools">
       <input v-model="filter" type="search" class="input grow" :placeholder="t('detail.filterFiles')" :aria-label="t('detail.filterFiles')" autocapitalize="off" spellcheck="false">
-      <button type="button" class="icon-btn" :aria-label="t('detail.bulkRename')" :title="t('detail.bulkRename')" @click="startBulkRename(tree.files)"><Replace /></button>
+      <button type="button" class="icon-btn" :aria-label="t('detail.bulkRename')" :title="t('detail.bulkRename')" @click="startBulkRename(tree.files)"><TextCursorInput /></button>
       <button type="button" class="icon-btn" :aria-label="t('detail.select')" :title="t('detail.select')" :aria-pressed="selecting" @click="selecting ? stop() : (selecting = true)"><ListChecks /></button>
     </div>
     <ListHead v-model="sort" :columns />
@@ -160,9 +161,9 @@ async function onRenamed() {
             <component :is="node.isFolder ? (expanded?.has(node.path) ? ChevronDown : ChevronRight) : File" class="kind" aria-hidden="true" />
             <Folder v-if="node.isFolder" class="kind folder" aria-hidden="true" />
             <span class="grow">
-              <span class="title"><span v-if="filtering && parentPath(node.path)" class="muted">{{ parentPath(node.path) }}/</span>{{ node.name }}</span>
+              <span class="title"><span v-if="filtering && isDesktop && parentPath(node.path)" class="muted">{{ parentPath(node.path) }}/</span>{{ isDesktop ? node.name : elide(node.name, 64) }}</span>
               <span class="meta num muted">
-                {{ bytes(node.size) }} · {{ percent(node.progress) }}<template v-if="node.priority !== 1"> · {{ priorityLabel(node.priority) }}</template><template v-if="node.progress < 1 && node.priority !== 0 && node.availability >= 0 && node.availability < 1"> · {{ t('detail.availableShare', { p: percent(node.availability) }) }}</template>
+                {{ bytes(node.size) }} · {{ percent(node.progress) }}<template v-if="node.priority !== 1"> · {{ priorityLabel(node.priority) }}</template><template v-if="node.progress < 1 && node.priority !== 0 && node.availability >= 0 && node.availability < 1"> · {{ t('detail.availableShare', { p: percent(node.availability) }) }}</template><template v-if="filtering && parentPath(node.path)"> · {{ parentPath(node.path) }}</template>
               </span>
             </span>
           </button>
@@ -186,12 +187,12 @@ async function onRenamed() {
   <SelectionBar v-if="selecting" :count @all="selectAll" @close="stop" @actions="targets = selectedNodes()" />
 
   <Sheet v-if="targets" :title="targetTitle" @close="targets = null">
-    <p v-if="targets.length === 1" class="muted small break path num">{{ targets[0]!.path }}<br>{{ bytes(targets[0]!.size) }} · {{ percent(targets[0]!.progress) }} · {{ t('detail.availability') }} {{ availability(targets[0]!.availability) }}</p>
+    <p v-if="targets.length === 1" class="muted small break path num"><template v-if="targets[0]!.path.length > 28 || targets[0]!.path !== targetTitle">{{ targets[0]!.path }}<br></template>{{ bytes(targets[0]!.size) }} · {{ percent(targets[0]!.progress) }} · {{ t('detail.availability') }} {{ availability(targets[0]!.availability) }}</p>
     <h3>{{ t('detail.priority') }}<template v-if="targetPriority === MIXED"> · {{ priorityLabel(MIXED) }}</template></h3>
     <MenuItem v-for="p in priorities" :key="p.value" :label="t(p.label)" :checked="targetPriority === p.value" @click="setPriority(targetFiles, p.value)" />
     <h3 class="group">{{ t('detail.actions') }}</h3>
     <MenuItem v-if="targets.length === 1" :icon="Pencil" :label="t('common.rename')" @click="rename(targets[0]!)" />
-    <MenuItem v-if="targets.length > 1 || targets[0]!.isFolder" :icon="Replace" :label="t('detail.bulkRename')" @click="startBulkRename(targetFiles)" />
+    <MenuItem v-if="targets.length > 1 || targets[0]!.isFolder" :icon="TextCursorInput" :label="t('detail.bulkRename')" @click="startBulkRename(targetFiles)" />
     <MenuItem :icon="Download" :label="t('detail.downloadFile')" :hint="downloadHint" :disabled="!!downloadHint" @click="downloadAll" />
     <MenuItem :icon="Copy" :label="t('detail.copyPath')" @click="copyPaths" />
     <MenuItem :icon="Link" :label="t('detail.copyLink')" :hint="downloadHint" :disabled="!!downloadHint" @click="copyLinks" />

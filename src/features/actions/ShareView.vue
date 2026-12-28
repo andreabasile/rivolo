@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { post } from '@/lib/api'
-import { duration } from '@/lib/format'
+import { elapsed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import type { Torrent } from '@/lib/types'
 import Field from '@/ui/Field.vue'
@@ -27,8 +27,7 @@ const action = ref(custom ? first.share_limit_action : 'Default')
 const showEmpty = ref(false)
 const isEmpty = computed(() => ratio.value === '' && seeding.value === '' && inactive.value === '')
 
-// duration() reads 100 days and more as "unknown".
-const readable = (minutes: number | '') => (minutes && minutes < 144_000 ? duration(minutes * 60) : undefined)
+const readable = (minutes: number | '') => (minutes ? elapsed(minutes * 60) : undefined)
 
 async function save() {
   const isCustom = mode.value === 'custom'

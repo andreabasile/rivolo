@@ -23,8 +23,8 @@ watch(model, (value) => { if (parse(text.value) !== value) text.value = show(val
 
 <template>
   <span class="number" :class="{ disabled }">
-    <input :id v-model="text" class="input num" type="text" :inputmode="decimal ? 'decimal' : 'numeric'" autocomplete="off" :placeholder :disabled :aria-invalid="invalid || undefined" :style="{ paddingRight: unit ? `${unit.length + 2.5}ch` : undefined }" @input="model = parse(text)" />
-    <span v-if="unit" class="unit muted small" aria-hidden="true">{{ unit }}</span>
+    <input :id v-model="text" class="input num" type="text" :inputmode="decimal ? 'decimal' : 'numeric'" autocomplete="off" :placeholder :disabled :aria-invalid="invalid || undefined" :style="{ paddingRight: unit && text ? `${unit.length + 2.5}ch` : undefined }" @input="model = parse(text)" />
+    <span v-if="unit && (text || !placeholder)" class="unit muted small" aria-hidden="true">{{ unit }}</span>
   </span>
 </template>
 

@@ -28,6 +28,8 @@ export default defineMessages(
     unknown: 'Unknown',
     download: 'Download', downloadName: 'Download {name}', downloaded: 'Sent to qBittorrent', downloadOptions: 'Download with options…',
     openPage: 'Open description page', copyName: 'Copy name', copyLink: 'Copy download link', copyPage: 'Copy page address',
+    select: 'Select results', selected: '{n} selected', selectAll: 'Select all', selectNone: 'Deselect all', selectOne: 'Select {name}', endSelection: 'Stop selecting', withOptions: 'With options…', copyLinks: 'Copy links',
+    sentMany: '{n} torrent sent to qBittorrent | {n} torrents sent to qBittorrent', addedCount: '{n} added', duplicateCount: '{n} already in your list', failedCount: '{n} failed',
     sent: 'Sent to qBittorrent: {name}', duplicate: 'Already in your list: {name}', downloadError: 'Could not download: {name}',
 
     plugins: 'Search plugins', installed: '{name} {version} installed', uninstalled: '{name} removed',
@@ -66,6 +68,8 @@ export default defineMessages(
     unknown: 'Sconosciuto',
     download: 'Scarica', downloadName: 'Scarica {name}', downloaded: 'Inviato a qBittorrent', downloadOptions: 'Scarica con opzioni…',
     openPage: 'Apri la pagina di descrizione', copyName: 'Copia il nome', copyLink: 'Copia il link di download', copyPage: 'Copia l’indirizzo della pagina',
+    select: 'Seleziona risultati', selected: '{n} selezionato | {n} selezionati', selectAll: 'Seleziona tutti', selectNone: 'Deseleziona tutti', selectOne: 'Seleziona {name}', endSelection: 'Termina la selezione', withOptions: 'Con opzioni…', copyLinks: 'Copia i link',
+    sentMany: '{n} torrent inviato a qBittorrent | {n} torrent inviati a qBittorrent', addedCount: '{n} aggiunto | {n} aggiunti', duplicateCount: '{n} già nella lista', failedCount: '{n} non riuscito | {n} non riusciti',
     sent: 'Inviato a qBittorrent: {name}', duplicate: 'Già nella tua lista: {name}', downloadError: 'Download non riuscito: {name}',
 
     plugins: 'Plugin di ricerca', installed: '{name} {version} installato', uninstalled: '{name} rimosso',

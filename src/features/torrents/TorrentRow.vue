@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n'
 import { isErrored, isStopped, tone } from '@/lib/torrent-state'
 import type { Torrent } from '@/lib/types'
 import Progress from '@/ui/Progress.vue'
-import { etaText, stateText } from './columns'
+import { etaText, stateColor, stateText } from './columns'
 
 /** Every line has a fixed height: TorrentList computes the row height from the same numbers. */
 const { torrent } = defineProps<{ torrent: Torrent; lines: number; selecting: boolean; selected: boolean }>()
@@ -46,9 +46,10 @@ function open(e: MouseEvent, navigate: (e: MouseEvent) => void, selecting: boole
           </span>
           <span class="row meta num">
             <span class="truncate grow">
-              <span class="state" :style="{ color: `var(--${tone(torrent.state)})` }">{{ stateText(torrent) }}</span>
-              <span v-if="trackerProblem" class="warn"> · {{ trackerProblem }}</span>
+              <span class="state" :style="{ color: stateColor(torrent) }">{{ stateText(torrent) }}</span>
               <template v-if="facts"> · {{ facts }}</template>
+              <!-- Muted on purpose: the torrent itself is fine. -->
+              <template v-if="trackerProblem"> · {{ trackerProblem }}</template>
             </span>
             <span v-if="torrent.dlspeed > 0" class="flow"><ArrowDown aria-hidden="true" />{{ speed(torrent.dlspeed) }}</span>
             <span v-if="torrent.upspeed > 0" class="flow" :class="{ minor: torrent.dlspeed > 0, tight: selecting }"><ArrowUp aria-hidden="true" />{{ speed(torrent.upspeed) }}</span>
@@ -65,7 +66,7 @@ function open(e: MouseEvent, navigate: (e: MouseEvent) => void, selecting: boole
 <style scoped>
 li { position: relative; border-bottom: 1px solid var(--line); }
 li.selected { background: var(--brand-soft); }
-a { display: flex; align-items: center; height: 100%; padding: 12px var(--s4); color: inherit; text-decoration: none; }
+a { display: flex; align-items: center; height: 100%; padding: var(--row-y) 16px; color: inherit; text-decoration: none; }
 a:focus-visible { outline-offset: -3px; }
 .text { flex: 1; min-width: 0; align-self: flex-start; }
 .name { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-size: 15px; line-height: 20px; font-weight: 550; }
@@ -74,7 +75,6 @@ a:focus-visible { outline-offset: -3px; }
 .pct { min-width: 38px; text-align: right; font-size: 13px; color: var(--muted); }
 .meta { height: 22px; padding-top: 4px; gap: 10px; font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; }
 .state { font-weight: 550; }
-.warn { color: var(--warn); }
 .flow { display: inline-flex; align-items: center; gap: 2px; color: var(--text); }
 .flow svg.lucide { width: 13px; height: 13px; }
 /* While downloading on a narrow line, the state and the size matter more than the upload speed. */

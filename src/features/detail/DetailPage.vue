@@ -91,7 +91,7 @@ strong { font-weight: 600; }
 .rate svg.lucide { width: 14px; height: 14px; }
 .body { padding: var(--s4) var(--s4) var(--s6); }
 .back { margin-top: var(--s3); text-decoration: none; }
-@media (max-width: 1023px) { .toggle { width: var(--tap); padding: 0; } .toggle span { display: none; } }
+@media (max-width: 1023px) { .status .row { font-size: 13px; gap: 0 10px; } .toggle { width: var(--tap); padding: 0; } .toggle span { display: none; } }
 @media (min-width: 1024px) {
   .status { padding-inline: var(--s5); }
   .body { padding: var(--s4) var(--s5) var(--s6); }

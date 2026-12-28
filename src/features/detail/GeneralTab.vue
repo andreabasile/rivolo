@@ -48,11 +48,12 @@ const { failed } = usePoll(async () => {
 })
 
 const maxAvailability = computed(() => availability.value.reduce((a, b) => Math.max(a, b), 0))
-const showChart = computed(() => !stopped.value || samples.some((s) => s.down || s.up))
+const showChart = computed(() => (!stopped.value && !torrent.state.startsWith('queued') && !isErrored(torrent.state)) || samples.some((s) => s.down || s.up))
 
 /** duration() reads 100 days as "unknown", which is wrong for elapsed time. */
 const elapsed = (s: number) => (s < 8640000 ? duration(s) : t('detail.days', { n: number(Math.floor(s / 86400)) }))
 const limit = (n: number) => (n > 0 ? speed(n) : t('common.unlimited'))
+const average = (n: number) => (n < 0 ? '–' : speed(n))
 const total = (n: number) => (n < 0 ? '–' : number(n))
 
 const transfer = computed((): Fact[] => {
@@ -60,8 +61,8 @@ const transfer = computed((): Fact[] => {
   return [
     { label: t('detail.downloaded'), value: t('detail.thisSession', { a: bytes(p.total_downloaded), b: bytes(p.total_downloaded_session) }) },
     { label: t('detail.uploaded'), value: t('detail.thisSession', { a: bytes(p.total_uploaded), b: bytes(p.total_uploaded_session) }) },
-    { label: t('detail.downloadSpeed'), value: t('detail.average', { a: speed(p.dl_speed), b: speed(p.dl_speed_avg) }) },
-    { label: t('detail.uploadSpeed'), value: t('detail.average', { a: speed(p.up_speed), b: speed(p.up_speed_avg) }) },
+    { label: t('detail.downloadSpeed'), value: t('detail.average', { a: speed(p.dl_speed), b: average(p.dl_speed_avg) }) },
+    { label: t('detail.uploadSpeed'), value: t('detail.average', { a: speed(p.up_speed), b: average(p.up_speed_avg) }) },
     { label: t('detail.downloadLimit'), value: limit(p.dl_limit) },
     { label: t('detail.uploadLimit'), value: limit(p.up_limit) },
     { label: t('detail.ratio'), value: ratio(p.share_ratio) },
@@ -82,7 +83,7 @@ const about = computed((): Fact[] => {
   return [
     { label: t('common.name'), value: p.name, long: true, copy: true },
     { label: t('detail.totalSize'), value: bytes(p.total_size) },
-    { label: t('detail.category'), value: torrent.category || t('common.none') },
+    { label: t('detail.category'), value: torrent.category || t('detail.noCategory') },
     { label: t('detail.tags'), value: torrent.tags || t('common.none') },
     { label: t('detail.private'), value: p.has_metadata ? t(p.private ? 'common.yes' : 'common.no') : na },
     { label: t('detail.addedOn'), value: date(p.addition_date) },

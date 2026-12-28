@@ -63,7 +63,7 @@ const values = computed(() => {
 
 interface Row { view: View; label: string; icon: Component; value?: string }
 const rows = computed<Row[]>(() => [
-  { view: 'category', label: t('actions.category'), icon: Folder, value: values.value.category || t('common.none') },
+  { view: 'category', label: t('actions.category'), icon: Folder, value: values.value.category || t('actions.noCategory') },
   { view: 'tags', label: t('actions.tags'), icon: Tag, value: values.value.tags || t('common.none') },
   { view: 'details', label: t(single.value ? 'actions.details' : 'actions.comment'), icon: PencilLine },
   { view: 'location', label: t('actions.location'), icon: FolderInput, value: values.value.location },

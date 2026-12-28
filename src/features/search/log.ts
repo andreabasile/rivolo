@@ -1,6 +1,6 @@
 import { get } from '@/lib/api'
 
-interface LogEntry { id: number; message: string; /** 1 normal, 2 info, 4 warning, 8 critical */ type: number }
+export interface LogEntry { id: number; message: string; /** 1 normal, 2 info, 4 warning, 8 critical */ type: number }
 let latest = -1
 
 /** Several search endpoints answer "ok" at once and report the outcome only in qBittorrent's log. */

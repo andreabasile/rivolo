@@ -29,7 +29,7 @@ export default defineMessages(
     eta: 'ETA', timeActive: 'Time active', seededFor: '{a} (seeded for {b})', days: '{n} days',
     seeds: 'Seeds', ofTotal: '{a} ({b} total)', connections: 'Connections', ofMax: '{a} ({b} max)',
     wasted: 'Wasted', reannounceIn: 'Reannounce in', lastSeen: 'Last seen complete', never: 'Never',
-    totalSize: 'Total size', category: 'Category', tags: 'Tags', private: 'Private', addedOn: 'Added on', completedOn: 'Completed on',
+    totalSize: 'Total size', category: 'Category', noCategory: 'None', tags: 'Tags', private: 'Private', addedOn: 'Added on', completedOn: 'Completed on',
     createdOn: 'Created on', createdBy: 'Created by', savePath: 'Save path', downloadPath: 'Incomplete files path',
     hashV1: 'Info hash v1', hashV2: 'Info hash v2', torrentId: 'Torrent ID', comment: 'Comment', notAvailable: 'N/A',
 
@@ -57,7 +57,7 @@ export default defineMessages(
     addTrackers: 'Add trackers', addTrackersLabel: 'One URL per line; an empty line starts a new tier', trackersAdded: 'Trackers added',
     editTracker: 'Edit tracker', trackerUrl: 'URL', tierHint: '0 to 255; lower tiers are contacted first', trackerSaved: 'Tracker saved',
     removeTrackers: 'Remove this tracker? | Remove {n} trackers?', trackersRemoved: 'Tracker removed | {n} trackers removed',
-    reannounce: 'Force reannounce', reannounceAll: 'Reannounce all', reannounced: 'Reannounce requested', startToAnnounce: 'Start the torrent first',
+    reannounce: 'Force reannounce', reannounceAll: 'Reannounce', reannounced: 'Reannounce requested', startToAnnounce: 'Start the torrent first',
     copyUrl: 'Copy URL', otherSources: 'Other peer sources', sourceSummary: 'Seeds {seeds} · Leeches {leeches}',
     aboutDHT: 'distributed network', aboutPeX: 'peer exchange', aboutLSD: 'local network',
 
@@ -83,7 +83,7 @@ export default defineMessages(
     start: 'Avvia', stop: 'Ferma', moreActions: 'Altre azioni', actions: 'Azioni', details: 'Dettagli',
     gone: 'Torrent non trovato', goneText: 'È stato rimosso da qBittorrent, da qui o da un altro dispositivo.', toList: 'Vai ai torrent',
     loadFailed: 'Caricamento non riuscito. Nuovo tentativo…',
-    left: '{time} rimanenti', progress: 'Progresso', download: 'Download', upload: 'Upload',
+    left: 'ancora {time}', progress: 'Progresso', download: 'Download', upload: 'Upload',
 
     state_error: 'Errore', state_missingFiles: 'File mancanti', state_uploading: 'In seed', state_stoppedUP: 'Completato',
     state_queuedUP: 'In coda', state_stalledUP: 'In seed, inattivo', state_checkingUP: 'Verifica', state_forcedUP: 'In seed, forzato',
@@ -106,7 +106,7 @@ export default defineMessages(
     eta: 'Tempo stimato', timeActive: 'Durata attività', seededFor: '{a} (condiviso per {b})', days: '{n} giorni',
     seeds: 'Seed', ofTotal: '{a} ({b} in totale)', connections: 'Connessioni', ofMax: '{a} (max {b})',
     wasted: 'Sprecati', reannounceIn: 'Riannuncio tra', lastSeen: 'Visto completo l\'ultima volta', never: 'Mai',
-    totalSize: 'Dimensione totale', category: 'Categoria', tags: 'Tag', private: 'Privato', addedOn: 'Aggiunto il', completedOn: 'Completato il',
+    totalSize: 'Dimensione totale', category: 'Categoria', noCategory: 'Nessuna', tags: 'Tag', private: 'Privato', addedOn: 'Aggiunto il', completedOn: 'Completato il',
     createdOn: 'Creato il', createdBy: 'Creato da', savePath: 'Percorso salvataggio', downloadPath: 'Percorso file incompleti',
     hashV1: 'Info hash v1', hashV2: 'Info hash v2', torrentId: 'ID torrent', comment: 'Commento', notAvailable: 'N/D',
 
@@ -134,7 +134,7 @@ export default defineMessages(
     addTrackers: 'Aggiungi tracker', addTrackersLabel: 'Un URL per riga; una riga vuota inizia un nuovo livello', trackersAdded: 'Tracker aggiunti',
     editTracker: 'Modifica tracker', trackerUrl: 'URL', tierHint: 'Da 0 a 255; i livelli più bassi vengono contattati per primi', trackerSaved: 'Tracker salvato',
     removeTrackers: 'Rimuovere questo tracker? | Rimuovere {n} tracker?', trackersRemoved: 'Tracker rimosso | {n} tracker rimossi',
-    reannounce: 'Forza riannuncio', reannounceAll: 'Riannuncia a tutti', reannounced: 'Riannuncio richiesto', startToAnnounce: 'Prima avvia il torrent',
+    reannounce: 'Forza riannuncio', reannounceAll: 'Riannuncia', reannounced: 'Riannuncio richiesto', startToAnnounce: 'Prima avvia il torrent',
     copyUrl: 'Copia URL', otherSources: 'Altre fonti di peer', sourceSummary: 'Seed {seeds} · Leech {leeches}',
     aboutDHT: 'rete distribuita', aboutPeX: 'scambio di peer', aboutLSD: 'rete locale',
 

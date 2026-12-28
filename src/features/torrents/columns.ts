@@ -1,6 +1,8 @@
-import { bytes, date, duration, number, percent, ratio, speed } from '@/lib/format'
+import { bytes, date, duration, elapsed, number, percent, ratio, speed } from '@/lib/format'
 import { t as text } from '@/lib/i18n'
+import { tone } from '@/lib/torrent-state'
 import type { Torrent, TorrentState } from '@/lib/types'
+import { ui } from '@/lib/ui-prefs'
 import { compareText, trackerHost } from './filters'
 
 export interface Column {
@@ -17,6 +19,9 @@ const stateOrder: TorrentState[] = [
   'checkingResumeData', 'queuedDL', 'queuedUP', 'checkingUP', 'checkingDL', 'stoppedDL', 'stoppedUP', 'moving', 'missingFiles', 'error',
 ]
 export const stateText = (t: Pick<Torrent, 'state'>) => text(`torrents.state_${stateOrder.includes(t.state) ? t.state : 'unknown'}`)
+/** Stalled torrents keep the colour of their kind, faded: running, but nothing moves. */
+export const stateColor = ({ state }: Pick<Torrent, 'state'>) =>
+  state.startsWith('stalled') ? `color-mix(in srgb, var(--${tone(state)}) 50%, var(--muted))` : `var(--${tone(state)})`
 export const etaText = (t: Pick<Torrent, 'eta' | 'progress'>) => (t.progress >= 1 && t.eta >= 8640000 ? '' : duration(t.eta))
 
 type Key<V> = { [K in keyof Torrent]-?: Torrent[K] extends V ? K : never }[keyof Torrent]
@@ -39,7 +44,7 @@ export const columns: Column[] = [
   amount('size', bytes, 96),
   amount('total_size', bytes, 96),
   { id: 'progress', width: 112, text: (t) => percent(t.progress), sort: (t) => t.progress },
-  { id: 'status', width: 132, text: stateText, sort: (t) => stateOrder.indexOf(t.state) },
+  { id: 'status', width: 136, text: stateText, sort: (t) => stateOrder.indexOf(t.state) },
   swarm('num_seeds', 'num_complete'),
   swarm('num_leechs', 'num_incomplete'),
   amount('dlspeed', flow, 98),
@@ -52,7 +57,7 @@ export const columns: Column[] = [
   amount('creation_date', date, 176),
   amount('added_on', date, 176),
   amount('completion_on', date, 176),
-  { id: 'tracker', width: 160, text: (t) => trackerHost(t.tracker), sort: (t) => trackerHost(t.tracker) },
+  { id: 'tracker', width: 160, text: (t) => (ui.fullTrackerUrl ? t.tracker : trackerHost(t.tracker)), sort: (t) => trackerHost(t.tracker) },
   amount('dl_limit', limit, 100),
   amount('up_limit', limit, 100),
   amount('downloaded', bytes, 100),
@@ -62,13 +67,13 @@ export const columns: Column[] = [
   amount('amount_left', bytes, 100),
   {
     id: 'time_active', width: 190, num: true, sort: (t) => t.time_active,
-    text: (t) => (t.seeding_time > 0 ? text('torrents.seededFor', { active: duration(t.time_active), seeding: duration(t.seeding_time) }) : duration(t.time_active)),
+    text: (t) => (t.seeding_time > 0 ? text('torrents.seededFor', { active: elapsed(t.time_active), seeding: elapsed(t.seeding_time) }) : elapsed(t.time_active)),
   },
   plain('save_path', 220),
   amount('completed', bytes, 100),
   amount('max_ratio', ratio, 100),
   amount('seen_complete', date, 176),
-  { id: 'last_activity', width: 120, num: true, text: (t) => (t.last_activity > 0 ? text('torrents.ago', { time: duration(Date.now() / 1000 - t.last_activity) }) : '∞'), sort: (t) => t.last_activity },
+  { id: 'last_activity', width: 120, num: true, text: (t) => (t.last_activity > 0 ? text('torrents.ago', { time: elapsed(Date.now() / 1000 - t.last_activity) }) : '∞'), sort: (t) => t.last_activity },
   amount('availability', (n) => (n < 0 ? '–' : number(n, 3)), 100),
   plain('download_path', 220),
   { ...plain('infohash_v1', 340), text: (t) => t.infohash_v1 || '–' },

@@ -8,6 +8,7 @@ const rows = [
   { keys: [[command, 'F'], ['/']], label: 'system.keyFind' },
   { keys: [[command, 'A']], label: 'system.keySelectAll' },
   { keys: [['Del']], label: 'system.keyDelete' },
+  { keys: [['Shift', 'Del']], label: 'system.keyDeleteFiles' },
   { keys: [['Esc']], label: 'system.keyClose' },
   { keys: [['?']], label: 'system.keyHelp' },
 ]

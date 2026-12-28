@@ -37,11 +37,13 @@ async function add() {
   if (urls) await run(() => post('torrents/addWebSeeds', { hash: torrent.hash, urls }), t('detail.webSeedsAdded'))
 }
 async function edit(url: string) {
+  targets.value = []
   const answer = await ask({ title: t('detail.editWebSeed'), confirm: t('common.save'), input: { label: t('detail.webSeedUrl'), value: url, type: 'url' } })
   if (answer?.value.trim() && answer.value.trim() !== url)
     await run(() => post('torrents/editWebSeed', { hash: torrent.hash, origUrl: encode(url), newUrl: encode(answer.value) }), t('detail.webSeedSaved'))
 }
 async function remove(urls: string[]) {
+  targets.value = []
   const answer = await ask({ title: t('detail.removeWebSeeds', { n: urls.length }), text: urls.join('\n'), confirm: t('common.remove'), danger: true })
   if (answer) await run(() => post('torrents/removeWebSeeds', { hash: torrent.hash, urls: urls.map(encode).join('|') }), t('detail.webSeedsRemoved', { n: urls.length }))
 }

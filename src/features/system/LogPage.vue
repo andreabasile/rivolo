@@ -67,7 +67,7 @@ const total = computed(() => (tab.value === 'messages' ? messages.value : peers.
 
 const toggleLevel = (type: number) =>
   (ui.logLevels = ui.logLevels.includes(type) ? ui.logLevels.filter((x) => x !== type) : [...ui.logLevels, type].sort((a, b) => a - b))
-const copyAll = () => copy(rows.value.map((r) => `${new Date(r.at * 1000).toLocaleString(lang.value)}\t${t(`system.${r.tag}`)}\t${r.text}`).join('\n'))
+const copyAll = () => copy(rows.value.map((r) => `${ui.dateFormat === 'auto' ? new Date(r.at * 1000).toLocaleString(lang.value) : date(r.at)}\t${t(`system.${r.tag}`)}\t${r.text}`).join('\n'))
 /** Only empties this view, like the stock WebUI: qBittorrent keeps its log. */
 const clear = () => (tab.value === 'messages' ? (messages.value = []) : (peers.value = []))
 </script>
@@ -122,7 +122,7 @@ const clear = () => (tab.value === 'messages' ? (messages.value = []) : (peers.v
   .tabs { padding-inline: var(--s5); }
   .bar { flex-direction: row; align-items: center; padding-inline: var(--s5); }
   .bar .input { max-width: 320px; }
-  .entry { grid-template-columns: 170px 90px 1fr var(--tap); padding: 2px 0; align-items: center; }
+  .entry { grid-template-columns: 190px 90px 1fr var(--tap); padding: 2px 0; align-items: center; }
   .entry .text { grid-column: auto; margin: 0; }
   .entry .icon-btn { grid-area: auto; }
 }

@@ -21,3 +21,8 @@ const emit = defineEmits<{ all: []; actions: []; close: [] }>()
   .selection-bar { left: 76px; bottom: 0; padding: var(--s2) var(--s5) var(--s2) var(--s4); }
 }
 </style>
+
+<style>
+/* Toasts would otherwise cover the bar's buttons. */
+body:has(.selection-bar) .toasts { margin-bottom: 64px; }
+</style>

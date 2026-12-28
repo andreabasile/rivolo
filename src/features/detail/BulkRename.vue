@@ -118,7 +118,7 @@ h3 { padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
 .change { display: flex; flex-direction: column; justify-content: center; height: 100%; border-bottom: 1px solid var(--line); }
 .error { color: var(--danger); }
 @media (min-width: 900px) {
-  .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: var(--s6); }
+  .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: var(--s6); }
   section { margin-top: 0; }
   fieldset { position: sticky; top: 0; align-self: start; }
 }

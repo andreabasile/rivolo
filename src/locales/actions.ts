@@ -8,6 +8,7 @@ export default defineMessages(
     stopped: 'Torrent stopped | {n} torrents stopped',
     forced: 'Force started | {n} torrents force started',
     removeTitle: 'Remove torrent? | Remove {n} torrents?',
+    rememberChoice: 'Remember this choice',
     removeFiles: 'Also delete the downloaded files',
     removed: 'Torrent removed, files kept | {n} torrents removed, files kept',
     removedWithFiles: 'Torrent and files deleted | {n} torrents and their files deleted',
@@ -18,7 +19,7 @@ export default defineMessages(
     keepMixed: 'Values differ. Leave empty to keep them.',
     saved: 'Saved',
 
-    findCategory: 'Find or create a category', findTag: 'Find or create a tag', create: 'Create “{name}”',
+    noCategory: 'None', findCategory: 'Find or create a category', findTag: 'Find or create a tag', create: 'Create “{name}”',
     categorySet: 'Category: {name}', categoryCleared: 'Category removed',
     removeAllTags: 'Remove all tags', removeAllTagsAsk: 'Remove all tags?',
 
@@ -63,6 +64,7 @@ export default defineMessages(
     stopped: 'Torrent fermato | {n} torrent fermati',
     forced: 'Avvio forzato | Avvio forzato per {n} torrent',
     removeTitle: 'Rimuovere il torrent? | Rimuovere {n} torrent?',
+    rememberChoice: 'Ricorda questa scelta',
     removeFiles: 'Elimina anche i file scaricati',
     removed: 'Torrent rimosso, file conservati | {n} torrent rimossi, file conservati',
     removedWithFiles: 'Torrent e file eliminati | {n} torrent eliminati con i loro file',
@@ -73,7 +75,7 @@ export default defineMessages(
     keepMixed: 'I valori sono diversi. Lascia vuoto per mantenerli.',
     saved: 'Salvato',
 
-    findCategory: 'Cerca o crea una categoria', findTag: 'Cerca o crea un tag', create: 'Crea “{name}”',
+    noCategory: 'Nessuna', findCategory: 'Cerca o crea una categoria', findTag: 'Cerca o crea un tag', create: 'Crea “{name}”',
     categorySet: 'Categoria: {name}', categoryCleared: 'Categoria rimossa',
     removeAllTags: 'Rimuovi tutti i tag', removeAllTagsAsk: 'Rimuovere tutti i tag?',
 

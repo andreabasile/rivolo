@@ -16,6 +16,15 @@ const defaults = {
   showLog: true,
   /** log message types shown (1 normal, 2 info, 4 warning, 8 critical) */
   logLevels: [1, 2, 4, 8],
+  density: 'comfortable' as 'comfortable' | 'compact',
+  hideEmptyFilters: false,
+  /** tracker column: whole URL instead of the host */
+  fullTrackerUrl: false,
+  /** 'auto' or a key of dateFormats in format.ts */
+  dateFormat: 'auto',
+  dblclickDownloading: 'details' as 'details' | 'toggle' | 'none',
+  dblclickCompleted: 'details' as 'details' | 'toggle' | 'none',
+  dblclickFilter: 'reset' as 'reset' | 'none',
 }
 export type UiPrefs = typeof defaults
 
@@ -85,6 +94,8 @@ if (typeof document !== 'undefined') {
     timer = setTimeout(store, 400)
   }, { deep: true })
   document.addEventListener('visibilitychange', () => document.hidden && void store())
+
+  watchEffect(() => (document.documentElement.dataset.density = ui.density))
 
   const system = matchMedia('(prefers-color-scheme: dark)')
   const apply = () => {

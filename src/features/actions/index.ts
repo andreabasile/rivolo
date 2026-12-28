@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 import { post } from '@/lib/api'
-import { appPrefs } from '@/lib/app-prefs'
+import { appPrefs, saveAppPrefs } from '@/lib/app-prefs'
 import { ask, attempt } from '@/lib/feedback'
 import { t } from '@/lib/i18n'
 import { refresh, store } from '@/lib/sync'
@@ -43,21 +43,30 @@ export const startTorrents = (hashes: string[]) =>
 export const stopTorrents = (hashes: string[]) =>
   act(() => post('torrents/stop', { hashes: hashes.join('|') }), t('actions.stopped', { n: hashes.length }))
 
-/** Asks first unless qBittorrent is set not to. Resolves to whether the torrents were removed. */
-export async function removeTorrents(hashes: string[]): Promise<boolean> {
+/**
+ * Asks first unless qBittorrent is set not to. Resolves to whether the torrents were removed.
+ * `deleteFiles` preselects deleting the files, and always asks.
+ */
+export async function removeTorrents(hashes: string[], options: { deleteFiles?: boolean } = {}): Promise<boolean> {
   if (!hashes.length) return false
   const n = hashes.length
-  let deleteFiles = false // like the stock WebUI, files are never deleted without asking
-  if (appPrefs.value.confirm_torrent_deletion !== false) {
+  const saved = !!appPrefs.value.delete_torrent_content_files
+  let deleteFiles = false // files are never deleted without asking
+  if (options.deleteFiles || appPrefs.value.confirm_torrent_deletion !== false) {
     const answer = await ask({
       title: t('actions.removeTitle', { n }),
       text: hashes.slice(0, 3).map((hash) => store.torrents[hash]?.name ?? hash).join(', ') + (n > 3 ? ` +${n - 3}` : ''),
-      check: { label: t('actions.removeFiles'), value: !!appPrefs.value.delete_torrent_content_files },
+      check: {
+        label: t('actions.removeFiles'),
+        value: options.deleteFiles || saved,
+        remember: { label: t('actions.rememberChoice'), saved },
+      },
       confirm: t('common.remove'),
       danger: true,
     })
     if (!answer) return false
     deleteFiles = answer.checked
+    if (answer.remember) await attempt(() => saveAppPrefs({ delete_torrent_content_files: deleteFiles }))
   }
   return act(
     () => post('torrents/delete', { hashes: hashes.join('|'), deleteFiles }),

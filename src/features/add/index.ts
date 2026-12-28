@@ -5,8 +5,8 @@ export interface AddRequest {
   /** one link, magnet or info hash per line */
   urls?: string
   files?: File[]
-  /** search plugin that must fetch these links */
-  downloader?: string
+  /** links with a readable name and, when needed, the search plugin that must fetch them */
+  links?: { url: string; downloader?: string; name?: string }[]
 }
 /** Non-null while the add sheet is open; AddHost.vue renders it. */
 export const addRequest = ref<AddRequest | null>(null)

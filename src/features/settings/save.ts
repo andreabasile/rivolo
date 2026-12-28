@@ -23,6 +23,9 @@ function newAddress(sent: AppPrefs) {
   return url.href
 }
 
+/** An answer from qBittorrent itself, not from a reverse proxy that cannot reach it. */
+const answered = (e: unknown): e is ApiError => e instanceof ApiError && ![502, 503, 504].includes(e.status)
+
 /** Not saveAppPrefs(): a refused change and a server that no longer answers here need different messages. */
 export async function save(sent: AppPrefs): Promise<Outcome> {
   const moves = ['web_ui_port', 'web_ui_address', 'use_https'].some((key) => key in sent)
@@ -31,7 +34,7 @@ export async function save(sent: AppPrefs): Promise<Outcome> {
     if (first) await post('app/setPreferences', { json: JSON.stringify({ scan_dirs: first }) })
     await post('app/setPreferences', { json: JSON.stringify(sent) })
   } catch (e) {
-    if (e instanceof ApiError) {
+    if (answered(e)) {
       // qBittorrent applies the keys it read before the wrong one.
       await loadAppPrefs().catch(() => {})
       return { kind: 'failed', message: e.message }
@@ -44,7 +47,7 @@ export async function save(sent: AppPrefs): Promise<Outcome> {
   } catch (e) {
     discard()
     // 401: the Host header is refused. On 403 the sign-in page has already appeared.
-    if (e instanceof ApiError) return { kind: e.status === 401 ? 'locked' : 'saved' }
+    if (answered(e)) return { kind: e.status === 401 ? 'locked' : 'saved' }
     return moves ? { kind: 'moved', url: newAddress(sent) } : { kind: 'failed', message: t('settings.unverified') }
   }
   discard()

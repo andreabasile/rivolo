@@ -1,21 +1,24 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { ArrowDown, ArrowUp, Check, Download, Ellipsis, Plug, RotateCw, Search, SlidersHorizontal, Square, TriangleAlert, X } from 'lucide-vue-next'
-import { bytes, number } from '@/lib/format'
+import { ArrowDown, ArrowUp, Check, CheckCheck, Download, Ellipsis, ListChecks, Plug, RotateCw, Search, SlidersHorizontal, Square, TriangleAlert, X } from 'lucide-vue-next'
+import { bytes, date, number } from '@/lib/format'
 import { lang, t } from '@/lib/i18n'
+import { ui } from '@/lib/ui-prefs'
 import Empty from '@/ui/Empty.vue'
 import MenuItem from '@/ui/MenuItem.vue'
 import Page from '@/ui/Page.vue'
 import Sheet from '@/ui/Sheet.vue'
 import Tabs from '@/ui/Tabs.vue'
+import BulkBar from './BulkBar.vue'
 import FilterSheet from './FilterSheet.vue'
 import PluginsSheet from './PluginsSheet.vue'
 import ResultSheet from './ResultSheet.vue'
-import { downloadResult, sent } from './download'
+import { downloadResults, sent } from './download'
 import { activeJob, closeJob, jobs, repeatJob, restored, selectJob, startJob, stopJob, watchJobs } from './jobs'
 import { categories, chosenCategory, chosenPlugins, loadPlugins, pluginLabel, plugins, pluginsError, pythonMissing, usablePlugins } from './plugins'
 import { searchPrefs } from './prefs'
 import { emptyFilter, failedPlugins, filterResults, hostOf, sortResults, type SearchResult, type SortKey } from './results'
+import { pick, type How } from './selection'
 
 const query = ref(activeJob.value?.pattern ?? '')
 const sheet = ref<'plugins' | 'filter' | 'options'>()
@@ -63,13 +66,6 @@ const tabs = computed(() => jobs.value.map((job) => {
   return { id: String(job.id), label: unread > 0 ? `${job.pattern} (+${number(unread)})` : job.pattern }
 }))
 
-const strip = useTemplateRef<{ $el: HTMLElement }>('strip')
-watch(activeTab, async () => {
-  await nextTick()
-  const tab = strip.value?.$el.querySelector('[aria-selected="true"]')
-  tab?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-}, { flush: 'post' })
-
 const visible = computed(() => {
   const job = activeJob.value
   if (!job) return []
@@ -99,6 +95,42 @@ const failure = computed(() => {
   const names = failedPlugins(activeJob.value.error).map(pluginLabel)
   return names.length ? t('search.pluginFailed', { names: names.join(', ') }) : t('search.someFailed')
 })
+
+const desktop = matchMedia('(min-width: 1024px)')
+const wide = ref(desktop.matches)
+const onWidth = () => (wide.value = desktop.matches)
+desktop.addEventListener('change', onWidth)
+onUnmounted(() => desktop.removeEventListener('change', onWidth))
+
+const marked = ref<ReadonlySet<number>>(new Set())
+/** Phone only: rows select instead of opening. */
+const selecting = ref(false)
+let anchor: number | undefined
+/** Rows hidden by a filter are never acted upon. */
+const selected = computed(() => visible.value.filter((r) => marked.value.has(r.id)))
+const allSelected = computed(() => selected.value.length === visible.value.length)
+function select(id: number, how: How) {
+  marked.value = pick(visible.value.map((r) => r.id), marked.value, id, how, anchor)
+  if (how === 'toggle') anchor = id
+}
+const selectAll = () => (marked.value = new Set(visible.value.map((r) => r.id)))
+function clearSelection() {
+  marked.value = new Set()
+  selecting.value = false
+  anchor = undefined
+}
+watch(() => activeJob.value?.id, clearSelection)
+async function onCheck(e: MouseEvent, id: number) {
+  select(id, e.shiftKey ? 'range' : 'toggle')
+  // The browser flipped the box on its own, which is wrong when a range keeps the row selected.
+  await nextTick()
+  ;(e.target as HTMLInputElement).checked = marked.value.has(id)
+}
+function onRow(e: MouseEvent, r: (typeof visible.value)[number]) {
+  if (selecting.value && !wide.value) return select(r.id, 'toggle')
+  if (wide.value && (e.shiftKey || e.metaKey || e.ctrlKey)) return select(r.id, e.shiftKey ? 'range' : 'toggle')
+  picked.value = r
+}
 
 // Thousands of rows are possible: render a slice that grows on scroll.
 const STEP = 100
@@ -131,7 +163,10 @@ function sortBy(key: SortKey) {
 }
 
 const count = (n: number) => (n < 0 ? '–' : number(n))
-const day = (unix: number) => (unix > 0 ? new Date(unix * 1000).toLocaleDateString(lang.value, { dateStyle: 'medium' }) : '')
+const day = (unix: number) => {
+  if (unix <= 0) return ''
+  return ui.dateFormat === 'auto' ? new Date(unix * 1000).toLocaleDateString(lang.value, { dateStyle: 'medium' }) : date(unix)
+}
 const site = (r: SearchResult) => (r.engineName ? pluginLabel(r.engineName) : hostOf(r.siteUrl))
 
 async function closeAll() {
@@ -145,9 +180,13 @@ function run(action: typeof stopJob) {
 </script>
 
 <template>
-  <Page :title="t('search.title')">
+  <Page :title="selecting && !wide ? t('search.selected', { n: selected.length }) : t('search.title')">
     <template #actions>
-      <button type="button" class="icon-btn" :aria-label="t('search.plugins')" :title="t('search.plugins')" @click="sheet = 'plugins'"><Plug /></button>
+      <template v-if="selecting && !wide">
+        <button type="button" class="icon-btn" :aria-label="allSelected ? t('search.selectNone') : t('search.selectAll')" :aria-pressed="allSelected" @click="allSelected ? (marked = new Set()) : selectAll()"><CheckCheck /></button>
+        <button type="button" class="icon-btn" :aria-label="t('search.endSelection')" @click="clearSelection"><X /></button>
+      </template>
+      <button v-else type="button" class="icon-btn" :aria-label="t('search.plugins')" :title="t('search.plugins')" @click="sheet = 'plugins'"><Plug /></button>
     </template>
 
     <Empty v-if="pluginsError && !plugins && !jobs.length" :icon="TriangleAlert" :title="t('search.loadError')">
@@ -186,9 +225,14 @@ function run(action: typeof stopJob) {
       <Empty v-if="plugins.length && !jobs.length" :icon="Search" :title="t('search.noSearches')" :text="t('search.noSearchesText')" />
 
       <template v-if="activeJob">
-        <Tabs ref="strip" v-model="activeTab" class="tabs" :tabs :label="t('search.searches')" />
+        <Tabs v-model="activeTab" class="tabs" :tabs :label="t('search.searches')" />
         <div class="row bar">
-          <p class="grow muted small num" role="status">{{ status }}</p>
+          <div v-if="wide && selected.length" class="row grow">
+            <span class="num small">{{ t('search.selected', { n: selected.length }) }}</span>
+            <BulkBar :rows="selected" @done="clearSelection" />
+            <button type="button" class="btn ghost" @click="clearSelection">{{ t('search.selectNone') }}</button>
+          </div>
+          <p v-else class="grow muted small num" role="status">{{ status }}</p>
           <input v-model="activeJob.filter.text" class="input quick" type="search" :placeholder="t('search.filterName')" :aria-label="t('search.filterName')" />
           <button type="button" class="icon-btn" :aria-pressed="filtering" :aria-label="t('search.filter')" :title="t('search.filter')" @click="sheet = 'filter'"><SlidersHorizontal /></button>
           <button type="button" class="icon-btn" :aria-label="t('search.options')" :title="t('search.options')" @click="sheet = 'options'"><Ellipsis /></button>
@@ -201,14 +245,19 @@ function run(action: typeof stopJob) {
         </details>
 
         <template v-if="visible.length">
-          <div class="head grid">
-            <button v-for="c in columns" :key="c.key" type="button" :class="c.key" :aria-pressed="searchPrefs.sort === c.key" @click="sortBy(c.key)">
-              {{ t(c.label) }}<component :is="searchPrefs.desc ? ArrowDown : ArrowUp" v-if="searchPrefs.sort === c.key" :aria-label="searchPrefs.desc ? t('search.descending') : t('search.ascending')" />
-            </button>
+          <div v-if="wide" class="head" :class="{ dated: ui.dateFormat !== 'auto' }">
+            <input type="checkbox" :checked="allSelected" :indeterminate="selected.length > 0 && !allSelected" :aria-label="t('search.selectAll')" @change="allSelected ? clearSelection() : selectAll()" />
+            <div class="grid">
+              <button v-for="c in columns" :key="c.key" type="button" :class="c.key" :aria-pressed="searchPrefs.sort === c.key" @click="sortBy(c.key)">
+                {{ t(c.label) }}<component :is="searchPrefs.desc ? ArrowDown : ArrowUp" v-if="searchPrefs.sort === c.key" :aria-label="searchPrefs.desc ? t('search.descending') : t('search.ascending')" />
+              </button>
+            </div>
           </div>
-          <ul class="list">
-            <li v-for="r in visible.slice(0, limit)" :key="r.id">
-              <button type="button" class="result grid" @click="picked = r">
+          <ul class="list" :class="{ dated: ui.dateFormat !== 'auto' }" @keydown.esc="clearSelection" @mousedown.shift.prevent>
+            <li v-for="r in visible.slice(0, limit)" :key="r.id" :class="{ selected: marked.has(r.id) }">
+              <input v-if="wide" type="checkbox" :checked="marked.has(r.id)" :aria-label="t('search.selectOne', { name: r.fileName })" @click="onCheck($event, r.id)" />
+              <span v-else-if="selecting" class="tick" aria-hidden="true"><Check v-if="marked.has(r.id)" /></span>
+              <button type="button" class="result grid" :role="selecting && !wide ? 'checkbox' : undefined" :aria-checked="selecting && !wide ? marked.has(r.id) : undefined" @click="onRow($event, r)">
                 <span class="fileName break">{{ r.fileName }}</span>
                 <span class="fileSize num">{{ r.fileSize < 0 ? '–' : bytes(r.fileSize) }}</span>
                 <span class="nbSeeders num" :class="{ good: r.nbSeeders > 0 }"><ArrowUp aria-hidden="true" />{{ count(r.nbSeeders) }}<span class="sr-only"> {{ t('search.seeds') }}</span></span>
@@ -216,7 +265,7 @@ function run(action: typeof stopJob) {
                 <span class="engineName truncate">{{ site(r) }}</span>
                 <span class="pubDate num">{{ day(r.pubDate) }}</span>
               </button>
-              <button type="button" class="icon-btn" :disabled="sent.has(r.fileUrl)" :aria-label="sent.has(r.fileUrl) ? t('search.downloaded') : t('search.downloadName', { name: r.fileName })" @click="downloadResult(r)">
+              <button v-if="wide || !selecting" type="button" class="icon-btn" :disabled="sent.has(r.fileUrl)" :aria-label="sent.has(r.fileUrl) ? t('search.downloaded') : t('search.downloadName', { name: r.fileName })" @click="downloadResults([r])">
                 <component :is="sent.has(r.fileUrl) ? Check : Download" />
               </button>
             </li>
@@ -234,10 +283,13 @@ function run(action: typeof stopJob) {
       </template>
     </template>
 
+    <div v-if="selecting && !wide" class="dock"><BulkBar :rows="selected" @done="clearSelection" /></div>
+
     <PluginsSheet v-if="sheet === 'plugins'" @close="sheet = undefined" />
     <FilterSheet v-if="sheet === 'filter' && activeJob" :filter="activeJob.filter" @close="sheet = undefined" @reset="resetFilters" />
     <Sheet v-if="sheet === 'options' && activeJob" :title="activeJob.pattern" @close="sheet = undefined">
       <MenuItem v-if="activeJob.running" :icon="Square" :label="t('search.stopSearch')" @click="run(stopJob)" />
+      <MenuItem v-if="!wide && visible.length" :icon="ListChecks" :label="t('search.select')" @click="sheet = undefined; selecting = true" />
       <MenuItem :icon="RotateCw" :label="t('search.again')" @click="run(repeatJob)" />
       <MenuItem :icon="X" :label="t('search.close')" @click="run(closeJob)" />
       <MenuItem v-if="jobs.length > 1" :icon="X" :label="t('search.closeAll')" @click="closeAll" />
@@ -265,7 +317,6 @@ summary { display: flex; align-items: center; gap: var(--s2); min-height: 32px; 
 summary svg { width: 16px; height: 16px; color: var(--warn); }
 pre { max-height: 240px; overflow: auto; margin-top: var(--s2); padding: var(--s3); border-radius: var(--radius); background: var(--surface); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
 
-.head { display: none; }
 li { display: flex; align-items: center; margin-right: calc(-1 * var(--s2)); }
 .result { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; gap: 2px 10px; flex: 1; min-width: 0; padding: var(--s3) var(--s2) var(--s3) 0; text-align: left; font-size: 13px; color: var(--muted); }
 .result .fileName { grid-column: 1 / -1; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
@@ -275,6 +326,16 @@ li { display: flex; align-items: center; margin-right: calc(-1 * var(--s2)); }
 li .icon-btn:disabled { color: var(--down); opacity: 1; }
 .sentinel { height: 1px; }
 
+/* The formats of the stock WebUI include the time. */
+.dated .pubDate { grid-column: 1 / -1; }
+li.selected { background: var(--brand-soft); }
+.tick { flex: none; width: 22px; height: 22px; margin-right: 14px; border: 1.5px solid var(--muted); border-radius: 50%; }
+.tick svg.lucide { display: block; width: 15px; height: 15px; margin: 2px; stroke-width: 3; }
+.selected .tick { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+/* Replaces the bottom navigation while selecting. */
+.dock { position: fixed; z-index: 11; inset: auto 0 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+input[type='checkbox'] { flex: none; width: 16px; height: 16px; margin: 0 var(--s3) 0 var(--s1); accent-color: var(--brand); }
+
 @media (min-width: 1024px) {
   form { grid-template-columns: minmax(0, 1fr) 180px 200px auto; max-width: 960px; }
   form > .input { grid-area: 1 / 1; padding-right: var(--s3); }
@@ -282,9 +343,10 @@ li .icon-btn:disabled { color: var(--down); opacity: 1; }
   .tabs { margin-inline: 0; }
   .tabs { padding-inline: 0; }
   .quick { display: block; width: 220px; margin-right: var(--s2); }
-  .head { display: grid; }
-  .grid { grid-template-columns: minmax(0, 1fr) 90px 72px 84px 150px 110px; gap: var(--s4); align-items: center; }
-  .head { padding: 0 calc(var(--tap) - var(--s2)) 0 0; border-bottom: 1px solid var(--line); }
+  .grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 90px 72px 84px 150px 110px; gap: var(--s4); align-items: center; }
+  .dated .grid { grid-template-columns: minmax(0, 1fr) 90px 72px 84px 150px 190px; }
+  .dated .pubDate { grid-column: auto; }
+  .head { display: flex; align-items: center; padding: 0 calc(var(--tap) - var(--s2)) 0 0; border-bottom: 1px solid var(--line); }
   .head button { display: flex; align-items: center; gap: var(--s1); min-height: 32px; font-size: 13px; font-weight: 550; color: var(--muted); white-space: nowrap; }
   .head button[aria-pressed='true'] { color: var(--text); }
   .head svg { width: 14px; height: 14px; }
@@ -295,5 +357,5 @@ li .icon-btn:disabled { color: var(--down); opacity: 1; }
   .result :is(.nbSeeders, .nbLeechers) svg { display: none; }
 }
 @media (max-width: 359px) { .result .pubDate { display: none; } }
-@media (hover: hover) and (min-width: 1024px) { li:hover { background: var(--surface); } }
+@media (hover: hover) and (min-width: 1024px) { li:not(.selected):hover { background: var(--surface); } }
 </style>

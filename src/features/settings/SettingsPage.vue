@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { ChevronRight, Search, SearchX, Unplug, X } from 'lucide-vue-next'
 import { get } from '@/lib/api'
@@ -67,8 +67,16 @@ const searching = computed(() => query.value.trim() !== '' && (desktop.value || 
 const count = computed(() => entries.filter((entry) => entry.key in draft || (entry.minutes && entry.minutes in draft)).length)
 const dirty = computed(() => Object.keys(draft).length > 0)
 const wrong = computed(() => problems(entries.filter(available), draft, read, byKey))
-const saving = ref(false)
 const failure = ref('')
+const bar = useTemplateRef('bar')
+/** Lifts toasts above the save bar. */
+watch([bar, () => failure.value], ([el]) => {
+  const root = document.documentElement.style
+  if (el) root.setProperty('--toast-offset', `${el.offsetHeight}px`)
+  else root.removeProperty('--toast-offset')
+}, { flush: 'post' })
+onBeforeUnmount(() => document.documentElement.style.removeProperty('--toast-offset'))
+const saving = ref(false)
 watch(draft, () => (failure.value = ''))
 const outcome = ref<Extract<Outcome, { kind: 'adjusted' | 'moved' | 'locked' }> | null>(null)
 
@@ -166,7 +174,7 @@ onBeforeRouteLeave(async () => {
       </div>
     </div>
 
-    <div v-if="dirty" class="bar">
+    <div v-if="dirty" ref="bar" class="bar">
       <p v-if="failure" class="failure small break" role="alert">{{ failure }}</p>
       <div class="row">
         <button v-if="wrong.length" type="button" class="status grow failure" @click="reveal(wrong[0]!.key)">{{ t('settings.fixErrors', { n: wrong.length }) }}</button>

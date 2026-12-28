@@ -62,9 +62,11 @@ function markRead() {
       </li>
     </ul>
     <div v-if="selecting" class="bar">
-      <span class="muted small">{{ t('rss.selected', { n: chosen.length }) }}</span>
       <div class="row">
-        <button type="button" class="btn" @click="selecting = false">{{ t('common.cancel') }}</button>
+        <span class="muted small grow">{{ t('rss.selected', { n: chosen.length }) }}</span>
+        <button type="button" class="btn ghost" @click="selecting = false">{{ t('common.cancel') }}</button>
+      </div>
+      <div class="row wrap">
         <button type="button" class="btn" :disabled="!chosen.length" @click="markRead">{{ t('rss.markSelectedRead') }}</button>
         <button type="button" class="btn primary" :disabled="!links.length" @click="download">{{ t('rss.downloadCount', { n: links.length }) }}</button>
       </div>
@@ -92,9 +94,9 @@ export default { components: { RouterLink } }
 .meta { display: flex; margin-top: 2px; }
 .when { white-space: nowrap; }
 .meta .truncate + .when::before { content: '\00a0·\00a0'; }
-.bar { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); display: grid; gap: var(--s2); padding: var(--s3) var(--s4); background: var(--bg); border-top: 1px solid var(--line); }
-.bar .btn { flex: 1; padding-inline: var(--s2); }
-.bar .btn.primary { flex: 2; }
+.bar { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); display: grid; gap: var(--s1); padding: var(--s1) var(--s4) var(--s3); background: var(--bg); border-top: 1px solid var(--line); }
+.wrap { flex-wrap: wrap; }
+.wrap .btn { flex: 1; }
 @media (min-width: 1024px) {
   .articles { min-height: 100%; display: flex; flex-direction: column; }
   .filter { position: sticky; top: 0; background: var(--bg); padding: var(--s1) var(--s3) var(--s2); z-index: 1; }

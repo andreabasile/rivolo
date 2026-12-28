@@ -6,7 +6,7 @@ import { bytes, date, number } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import MenuItem from '@/ui/MenuItem.vue'
 import Sheet from '@/ui/Sheet.vue'
-import { downloadResult, downloadWithOptions, sent } from './download'
+import { downloadResults, downloadWithOptions, sent } from './download'
 import { pluginLabel } from './plugins'
 import { hostOf, httpUrl, type SearchResult } from './results'
 
@@ -25,7 +25,7 @@ const facts = computed(() => [
 
 function withOptions() {
   emit('close')
-  downloadWithOptions(result)
+  downloadWithOptions([result])
 }
 </script>
 
@@ -43,7 +43,7 @@ function withOptions() {
     <MenuItem :icon="Link" :label="t('search.copyLink')" @click="copy(result.fileUrl)" />
     <MenuItem v-if="result.descrLink" :icon="Link" :label="t('search.copyPage')" @click="copy(result.descrLink)" />
     <template #footer>
-      <button type="button" class="btn primary" :disabled="sent.has(result.fileUrl)" @click="downloadResult(result); emit('close')">
+      <button type="button" class="btn primary" :disabled="sent.has(result.fileUrl)" @click="downloadResults([result]); emit('close')">
         <component :is="sent.has(result.fileUrl) ? Check : Download" aria-hidden="true" />{{ sent.has(result.fileUrl) ? t('search.downloaded') : t('search.download') }}
       </button>
     </template>

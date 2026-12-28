@@ -29,10 +29,10 @@ interface Ask {
   title: string; text?: string; confirm: string; danger?: boolean
   /** makes it a text prompt */
   input?: { label: string; value?: string; placeholder?: string; multiline?: boolean; type?: string }
-  /** optional checkbox */
-  check?: { label: string; value?: boolean }
+  /** optional checkbox; `remember` adds a second one, shown while the choice differs from the `saved` one */
+  check?: { label: string; value?: boolean; remember?: { label: string; saved: boolean } }
 }
-export interface Answer { value: string; checked: boolean }
+export interface Answer { value: string; checked: boolean; remember: boolean }
 export const pending = reactive<{ ask: Ask | null; resolve: (a: Answer | null) => void }>({ ask: null, resolve: () => {} })
 
 /** Confirm or prompt dialog. Resolves to null when cancelled. */

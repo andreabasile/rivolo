@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { MIXED, buildTree, compareNodes, flatten, initiallyExpanded, matchesFilter, type TorrentFile } from './file-tree'
+import { MIXED, buildTree, compareNodes, elide, flatten, initiallyExpanded, matchesFilter, type TorrentFile } from './file-tree'
 
 const file = (index: number, name: string, extra: Partial<TorrentFile> = {}): TorrentFile =>
   ({ index, name, size: 100, progress: 0, priority: 1, availability: 1, ...extra })
@@ -24,6 +24,11 @@ it('handles 20000 files quickly', () => {
   const start = performance.now()
   expect(flatten(buildTree(files), null)).toHaveLength(20201)
   expect(performance.now() - start).toBeLessThan(1000)
+})
+
+it('shortens names in the middle', () => {
+  expect(elide('short.mkv', 20)).toBe('short.mkv')
+  expect(elide('A long show name S01E01.mkv', 20)).toBe('A long show…01E01.mkv')
 })
 
 it('filters on every word', () => {

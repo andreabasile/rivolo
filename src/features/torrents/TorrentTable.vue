@@ -2,25 +2,25 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, CircleStop, Clock, Ellipsis } from 'lucide-vue-next'
-import { openActions } from '@/features/actions'
+import { openActions, removeTorrents, startTorrents, stopTorrents } from '@/features/actions'
 import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
-import { tone } from '@/lib/torrent-state'
+import { isStopped, matchesStatus, tone } from '@/lib/torrent-state'
+import type { Torrent } from '@/lib/types'
 import { ui } from '@/lib/ui-prefs'
 import Progress from '@/ui/Progress.vue'
-import { columnById, columnLabel, defaultColumns, type Column } from './columns'
+import { columnById, columnLabel, defaultColumns, stateColor, type Column } from './columns'
 import { clearSelection, isSelected, select, selectAll, selected, sortBy, visible } from './list'
-import { remove } from './mutations'
 import { tableScroll } from './list'
 import { useWindowing } from './windowing'
 
-const ROW = 40
+const rowHeight = computed(() => (ui.density === 'compact' ? 30 : 40))
 const stateIcons = { down: ArrowDown, up: ArrowUp, done: CircleCheck, queued: Clock, stopped: CircleStop, danger: CircleAlert }
 
 const router = useRouter()
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const body = useTemplateRef<HTMLElement>('body')
-const range = useWindowing(body, () => visible.value.map(() => ROW), scroller)
+const range = useWindowing(body, () => visible.value.map(() => rowHeight.value), scroller)
 onMounted(() => {
   scroller.value!.scrollTo(tableScroll)
   document.addEventListener('keydown', onKey)
@@ -73,7 +73,7 @@ function onKey(e: KeyboardEvent) {
   if (typing || document.querySelector('dialog[open]')) return
   if (e.key === 'Escape') clearSelection()
   else if (e.key === 'a' && (e.metaKey || e.ctrlKey)) selectAll()
-  else if (e.key === 'Delete' && selected.value.length) void remove(selected.value, e.shiftKey)
+  else if (e.key === 'Delete' && selected.value.length) void removeTorrents(selected.value, { deleteFiles: e.shiftKey })
   else return
   e.preventDefault()
 }
@@ -83,8 +83,11 @@ async function onCheck(e: MouseEvent, hash: string) {
   await nextTick()
   ;(e.target as HTMLInputElement).checked = isSelected(hash)
 }
-function onDouble(e: MouseEvent, hash: string) {
-  if (!(e.target as HTMLElement).closest('button, input, a')) void router.push(`/torrent/${hash}`)
+function onDouble(e: MouseEvent, x: Torrent) {
+  if ((e.target as HTMLElement).closest('button, input, a')) return
+  const action = matchesStatus(x, 'completed') ? ui.dblclickCompleted : ui.dblclickDownloading
+  if (action === 'details') void router.push(`/torrent/${x.hash}`)
+  else if (action === 'toggle') void (isStopped(x.state) ? startTorrents : stopTorrents)([x.hash])
 }
 const allChecked = computed(() => selected.value.length === visible.value.length)
 </script>
@@ -117,13 +120,13 @@ const allChecked = computed(() => selected.value.length === visible.value.length
       <tbody ref="body">
         <tr v-if="range.before" aria-hidden="true" class="space" :style="{ height: `${range.before}px` }" />
         <tr v-for="(x, i) in visible.slice(range.start, range.end)" :key="x.hash" :aria-rowindex="range.start + i + 2" :aria-selected="isSelected(x.hash)"
-          @click.capture="onRow($event, x.hash)" @dblclick="onDouble($event, x.hash)" @contextmenu.prevent="onMenu(x.hash)" @mousedown="$event.shiftKey && $event.preventDefault()">
+          @click.capture="onRow($event, x.hash)" @dblclick="onDouble($event, x)" @contextmenu.prevent="onMenu(x.hash)" @mousedown="$event.shiftKey && $event.preventDefault()">
           <td class="check"><input type="checkbox" :checked="isSelected(x.hash)" :aria-label="t('torrents.selectOne', { name: x.name })" @click="onCheck($event, x.hash)" /></td>
           <td v-for="c in shown" :key="c.id" :data-col="c.id" :class="{ figure: c.num }" :title="c.text(x)">
             <RouterLink v-if="c.id === 'name'" :to="`/torrent/${x.hash}`">{{ x.name }}</RouterLink>
             <span v-else-if="c.id === 'progress'" class="row progress"><Progress class="grow" :value="x.progress" :tone="tone(x.state)" :label="columnLabel(c.id)" /><span class="num">{{ c.text(x) }}</span></span>
-            <span v-else-if="c.id === 'status'" class="state" :style="{ color: `var(--${tone(x.state)})` }">{{ c.text(x) }}</span>
-            <component :is="stateIcons[tone(x.state)]" v-else-if="c.id === 'state_icon'" :aria-label="c.text(x)" role="img" :style="{ color: `var(--${tone(x.state)})` }" />
+            <span v-else-if="c.id === 'status'" class="state" :style="{ color: stateColor(x) }">{{ c.text(x) }}</span>
+            <component :is="stateIcons[tone(x.state)]" v-else-if="c.id === 'state_icon'" :aria-label="c.text(x)" role="img" :style="{ color: stateColor(x) }" />
             <template v-else>{{ c.text(x) }}</template>
           </td>
           <td class="filler" />
@@ -140,9 +143,7 @@ const allChecked = computed(() => selected.value.length === visible.value.length
 .scroller:focus-visible { outline-offset: -2px; }
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
 th, td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 var(--s2); text-align: left; border-bottom: 1px solid var(--line); }
-tbody tr:not(.space) { height: 40px; }
-.space td, .space { border: 0; padding: 0; }
-td { height: 40px; color: var(--muted); font-variant-numeric: tabular-nums; }
+td { height: v-bind("`${rowHeight}px`"); color: var(--muted); font-variant-numeric: tabular-nums; }
 .figure { text-align: right; }
 
 th { position: sticky; top: 0; z-index: 2; height: 36px; background: var(--bg); font-weight: 550; color: var(--muted); }
@@ -159,7 +160,7 @@ th[aria-sort] { color: var(--text); }
 .filler { padding: 0; }
 .menu { position: sticky; right: 0; padding: 0 var(--s1); background: var(--bg); }
 th.menu { z-index: 3; }
-.menu .icon-btn { color: var(--muted); }
+.menu .icon-btn { display: grid; max-height: 28px; color: var(--muted); }
 
 td a { color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; }
 .progress .num { min-width: 42px; text-align: right; }

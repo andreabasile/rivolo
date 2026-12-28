@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, onUnmounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { ChevronRight, CircleAlert, CircleCheck, FilePlus, X } from 'lucide-vue-next'
 import { ApiError, get, post } from '@/lib/api'
 import { appPrefs } from '@/lib/app-prefs'
@@ -25,19 +25,23 @@ const NEW = '\\new' // a backslash can never be part of a category name
 const options = reactive(defaultOptions(appPrefs.value))
 const text = ref('')
 const files = ref<{ key: string; file: File }[]>([])
-const plugins = new Map<string, string>()
+/** What the caller told us about a link (AddRequest.links). */
+const hints = new Map<string, { downloader?: string; name?: string }>()
+const downloaderOf = (key: string) => hints.get(key)?.downloader || options.downloader || undefined
 const states = reactive<Record<string, ItemState>>({})
 function stateOf(key: string) {
   states[key] ??= {}
   return states[key]! // read back: the reactive proxy, not the raw object
 }
-const autofocus = !addRequest.value?.urls && !addRequest.value?.files?.length
+const autofocus = !addRequest.value?.urls && !addRequest.value?.files?.length && !addRequest.value?.links?.length
 
 const items = computed<Item[]>(() => [
   ...splitSources(text.value).map((line) => {
     const source: Item = { ...parseSource(line), key: line }
     // A search plugin may use links of its own.
-    if (source.kind === 'invalid' && plugins.has(line)) source.kind = 'url'
+    const hint = hints.get(line)
+    if (source.kind === 'invalid' && hint?.downloader) source.kind = 'url'
+    if (hint?.name) source.name = hint.name
     return source
   }),
   ...files.value.map(({ key, file }): Item => ({ key, file, text: key, kind: 'file', name: file.name, ids: [] })),
@@ -59,10 +63,8 @@ async function preview(key: string, file: File) {
 // Also runs when something is dropped or pasted while the sheet is already open.
 watch(addRequest, (request) => {
   if (!request) return
-  if (request.urls) {
-    text.value = [text.value.trim(), request.urls.trim()].filter(Boolean).join('\n')
-    if (request.downloader) for (const line of splitSources(request.urls)) plugins.set(line, request.downloader)
-  }
+  for (const { url, ...hint } of request.links ?? []) for (const line of splitSources(url)) hints.set(line, hint)
+  text.value = [text.value, request.urls ?? '', ...(request.links ?? []).map((link) => link.url)].map((x) => x.trim()).filter(Boolean).join('\n')
   if (request.files) addFiles(request.files)
 }, { immediate: true })
 
@@ -146,6 +148,7 @@ const canOpen = (item: Item) => item.kind !== 'invalid' && !(item.file && !state
 const open = ref<Item | null>(null)
 
 // Submit
+const list = useTemplateRef('list')
 const busy = ref(false)
 const tried = ref(false)
 const waiting = computed(() => items.value.filter((item) => !isDone(item)))
@@ -162,7 +165,7 @@ async function addOne(item: Item, params: ReturnType<typeof addParams>): Promise
   if (item.kind === 'invalid') throw new ApiError(400, t('add.invalid'))
   let ids = item.ids
   let urls = item.text
-  const downloader = item.kind === 'url' ? plugins.get(item.key) || options.downloader || undefined : undefined
+  const downloader = item.kind === 'url' ? downloaderOf(item.key) : undefined
   if (state.priorities && item.file) {
     // File priorities only work through qBittorrent's metadata cache, so refresh it and add by hash.
     const metadata = await parseFile(item.file)
@@ -226,7 +229,11 @@ async function submit() {
   busy.value = false
   const problems = count.duplicate + count.failed
   // Something may have been dropped in meanwhile.
-  if (mounted && (problems || waiting.value.length)) return
+  if (mounted && (problems || waiting.value.length)) {
+    // The options may have scrolled the results away.
+    list.value?.scrollIntoView({ block: 'start' })
+    return
+  }
   const report = [
     count.added && t('add.toastAdded', { n: count.added }),
     count.duplicate && t('add.toastExists', { n: count.duplicate }),
@@ -254,7 +261,7 @@ const submitLabel = computed(() =>
         </label>
       </div>
 
-      <ul v-if="items.length" class="list" aria-live="polite">
+      <ul v-if="items.length" ref="list" class="list" aria-live="polite">
         <li v-for="item in items" :key="item.key" class="row item">
           <component
             :is="canOpen(item) ? 'button' : 'div'" class="row grow open" :type="canOpen(item) ? 'button' : undefined"
@@ -301,7 +308,7 @@ const submitLabel = computed(() =>
     </template>
   </Sheet>
   <ContentsSheet
-    v-if="open" :name="open.name" :source="open.file ? undefined : open.text" :downloader="plugins.get(open.key) || options.downloader || undefined"
+    v-if="open" :name="open.name" :source="open.file ? undefined : open.text" :downloader="downloaderOf(open.key)"
     :state="stateOf(open.key)" :locked="busy || isDone(open)" @close="open = null"
   />
 </template>

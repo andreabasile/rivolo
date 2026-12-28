@@ -65,7 +65,7 @@ function submit() {
     <input v-model="query" class="input" enterkeyhint="done" autocomplete="off" autocapitalize="off" :aria-label="t(kind === 'tags' ? 'actions.findTag' : 'actions.findCategory')" :placeholder="t(kind === 'tags' ? 'actions.findTag' : 'actions.findCategory')" />
   </form>
   <ul class="list">
-    <li v-if="kind === 'category' && !name"><MenuItem :label="t('common.none')" :checked="count('') === torrents.length" :value="partly(count(''))" @click="setCategory('')" /></li>
+    <li v-if="kind === 'category' && !name"><MenuItem :label="t('actions.noCategory')" :checked="count('') === torrents.length" :value="partly(count(''))" @click="setCategory('')" /></li>
     <li v-for="label in matches" :key="label"><MenuItem :label :checked="count(label) === torrents.length" :value="partly(count(label))" @click="pick(label)" /></li>
     <li v-if="name && !labels.includes(name)"><MenuItem :label="t('actions.create', { name })" :icon="Plus" @click="create" /></li>
     <li v-if="kind === 'tags' && !name && torrents.some((x) => x.tags)"><MenuItem :label="t('actions.removeAllTags')" :icon="X" danger @click="removeAllTags" /></li>

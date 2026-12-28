@@ -101,6 +101,10 @@ export function initiallyExpanded(root: FileNode): Set<string> {
   return open
 }
 
+/** Cuts the middle, because names in a pack often differ only at the end. */
+export const elide = (name: string, max: number) =>
+  name.length <= max ? name : `${name.slice(0, Math.ceil(max * 0.55))}…${name.slice(-Math.floor(max * 0.45))}`
+
 /** Every word must appear in the path. */
 export function matchesFilter(path: string, query: string) {
   const text = path.toLowerCase()

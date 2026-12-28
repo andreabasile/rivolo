@@ -5,7 +5,6 @@ import { t } from '@/lib/i18n'
 import Field from '@/ui/Field.vue'
 import PathInput from '@/ui/PathInput.vue'
 import { change, read } from '../draft'
-import Picker from './Picker.vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -36,11 +35,11 @@ const add = () => rows.value.push({ id: nextId++, folder: '', kind: 'default', o
         <button type="button" class="icon-btn" :disabled :aria-label="t('settings.folderRemove', { name: row.folder })" @click="rows.splice(index, 1)"><Trash2 /></button>
       </div>
       <Field :label="t('settings.folderTarget')">
-        <Picker v-model="row.kind" :disabled>
+        <select class="select" v-model="row.kind" :disabled>
           <option value="default">{{ t('settings.folderDefault') }}</option>
           <option value="same">{{ t('settings.folderSame') }}</option>
           <option value="other">{{ t('settings.folderOther') }}</option>
-        </Picker>
+        </select>
       </Field>
       <Field v-if="row.kind === 'other'" :label="t('settings.folderOtherPath')"><PathInput v-model="row.other" :disabled /></Field>
     </li>
@@ -50,7 +49,7 @@ const add = () => rows.value.push({ id: nextId++, folder: '', kind: 'default', o
 
 <style scoped>
 li { gap: var(--s3); padding: var(--s3) 0; }
-li:first-child { padding-top: 0; }
+li:first-child { padding-top: var(--s1); }
 .top { display: flex; align-items: flex-end; gap: var(--s1); }
 .add { align-self: flex-start; }
 .top .icon-btn { color: var(--muted); }

@@ -6,13 +6,15 @@ export interface ArticleStyle { text: string; muted: string; line: string; surfa
 
 /**
  * Builds the srcdoc for an untrusted article description. The sandboxed iframe is the security
- * boundary; the CSP also stops the article's own styles and any network request, so remote
+ * boundary; links open outside it, so only http, https and magnet survive. The CSP also stops the article's own styles and any network request, so remote
  * images (blocked by the stock WebUI too) become links instead of tracking the reader.
  * Self-contained on purpose: the test runs this very function in a browser.
  */
 export function articleDocument(html: string, base: string, style: ArticleStyle, imageLabel: string): string {
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  for (const el of doc.querySelectorAll('base, meta, link, script, style, iframe, frame, object, embed, form input, form button')) el.remove()
+  // SVG, MathML and raw-text elements can parse differently the second time, inside the frame.
+  for (const el of doc.querySelectorAll('base, meta, link, script, style, iframe, frame, object, embed, svg, math, template, noscript, noembed, noframes, xmp, plaintext, title, textarea, input, button, select, area')) el.remove()
+  for (const form of doc.querySelectorAll('form')) form.replaceWith(...form.childNodes)
   for (const img of doc.querySelectorAll('img')) {
     const src = img.getAttribute('src') ?? ''
     if (src.startsWith('data:image/')) continue
@@ -21,13 +23,15 @@ export function articleDocument(html: string, base: string, style: ArticleStyle,
     link.setAttribute('href', src)
     img.replaceWith(link)
   }
-  for (const link of doc.querySelectorAll('[href]')) {
+  for (const link of doc.querySelectorAll('*')) {
+    link.removeAttribute('xlink:href')
+    if (!link.hasAttribute('href')) continue
     let url: URL | undefined
     try {
       url = new URL(link.getAttribute('href')!, base || undefined)
     } catch { /* relative link without a base */ }
     link.removeAttribute('href')
-    if (link.localName !== 'a' || !url || !/^https?:$/.test(url.protocol)) continue
+    if (link.localName !== 'a' || !url || !/^(https?|magnet):$/.test(url.protocol)) continue
     link.setAttribute('href', url.href)
     link.setAttribute('target', '_blank')
     link.setAttribute('rel', 'noopener noreferrer')

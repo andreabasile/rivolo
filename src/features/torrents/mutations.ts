@@ -12,29 +12,8 @@ async function run(call: () => Promise<unknown>, success?: string) {
   return ok
 }
 
-export const start = (hashes: string[]) =>
-  run(() => post('torrents/start', { hashes: hashes.join('|') }), t('torrents.started', { n: hashes.length }))
 export const forceStart = (hashes: string[]) =>
   run(() => post('torrents/setForceStart', { hashes: hashes.join('|'), value: true }), t('torrents.forceStarted', { n: hashes.length }))
-export const stop = (hashes: string[]) =>
-  run(() => post('torrents/stop', { hashes: hashes.join('|') }), t('torrents.stopped', { n: hashes.length }))
-
-/** `withFiles` preselects deleting the files, and applies directly when confirmations are off. */
-export async function remove(hashes: string[], withFiles = false) {
-  const n = hashes.length
-  let deleteFiles = withFiles
-  if (appPrefs.value.confirm_torrent_deletion !== false) {
-    const answer = await ask({
-      title: t('torrents.removeTitle', { n }),
-      text: n === 1 ? store.torrents[hashes[0]!]?.name : t('torrents.removeMany', { n }),
-      confirm: t('common.remove'), danger: true,
-      check: { label: t('torrents.deleteFiles'), value: withFiles || !!appPrefs.value.delete_torrent_content_files },
-    })
-    if (!answer) return false
-    deleteFiles = answer.checked
-  }
-  return run(() => post('torrents/delete', { hashes: hashes.join('|'), deleteFiles }), t('torrents.removed', { n }))
-}
 
 export async function startAll() {
   if (await ask({ title: t('torrents.startAllAsk'), text: t('torrents.startAllText'), confirm: t('torrents.startAll') }))

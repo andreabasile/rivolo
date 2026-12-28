@@ -82,6 +82,7 @@ const reannounce = (urls?: string[]) =>
 const save = (url: string, tier: number) =>
   run(() => post('torrents/editTracker', { hash: torrent.hash, url: editing.value!.url, newUrl: url, tier }), t('detail.trackerSaved'))
 async function remove(urls: string[]) {
+  targetUrls.value = []
   const answer = await ask({ title: t('detail.removeTrackers', { n: urls.length }), text: urls.join('\n'), confirm: t('common.remove'), danger: true })
   if (answer) await run(() => post('torrents/removeTrackers', { hash: torrent.hash, urls: encode(urls) }), t('detail.trackersRemoved', { n: urls.length }))
 }
@@ -130,7 +131,7 @@ function copyUrls(urls: string[]) {
       <ul class="list">
         <li v-for="x in sources" :key="x.url" class="source num">
           <span class="grow"><span>{{ x.name }}</span> <span class="muted small">{{ t(`detail.about${x.name}`) }}</span><span v-if="x.msg" class="muted small message">{{ x.msg }}</span></span>
-          <span class="small muted">{{ t('detail.sourceSummary', { seeds: x.num_seeds, leeches: x.num_leeches }) }}</span>
+          <span class="small muted counts">{{ t('detail.sourceSummary', { seeds: x.num_seeds, leeches: x.num_leeches }) }}</span>
           <span class="status" :style="{ color: statusColour(x) }">{{ statusText(x) }}</span>
         </li>
       </ul>
@@ -159,6 +160,7 @@ function copyUrls(urls: string[]) {
 <style scoped>
 .selecting { padding-bottom: 64px; }
 .tools { margin-bottom: var(--s2); }
+@media (max-width: 359px) { .tools .btn svg { display: none; } }
 .none { padding: var(--s4) 0; }
 .head { display: none; }
 li { display: flex; align-items: center; }
@@ -171,7 +173,8 @@ li { display: flex; align-items: center; }
 .go { grid-column: 2; grid-row: 1 / span 4; align-self: center; color: var(--muted); }
 .wide { display: none; }
 section { margin-top: var(--s6); }
-.source { gap: var(--s3); min-height: 48px; padding: var(--s2) 0; }
+.source { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--s3); padding: var(--s2) 0; }
+.counts { grid-row: 2; }
 .url-full { margin-bottom: var(--s2); }
 .group { margin-top: var(--s5); }
 @media (min-width: 1024px) {
@@ -185,6 +188,9 @@ section { margin-top: var(--s6); }
   .end { text-align: right; }
   .check input { width: 16px; height: 16px; }
   .check { padding-right: var(--s4); }
+  .source { grid-template-columns: 1fr auto 110px; min-height: 40px; }
+  .source .status { text-align: right; }
+  .counts { grid-row: auto; }
 }
 @media (hover: hover) { .line:hover { background: var(--surface); } }
 </style>

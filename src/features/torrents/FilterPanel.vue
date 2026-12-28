@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Ellipsis, Plus } from 'lucide-vue-next'
 import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
 import { statusFilters } from '@/lib/torrent-state'
+import { ui } from '@/lib/ui-prefs'
 import CategorySheet from './CategorySheet.vue'
 import FilterMenu, { type FilterItem } from './FilterMenu.vue'
 import { categoryTree, compareText, trackerIssues } from './filters'
@@ -13,13 +14,16 @@ import { addTags, removeCategories, removeTags } from './mutations'
 type Kind = FilterItem['kind']
 interface Row extends FilterItem { count: number; depth?: number; children?: boolean; alarm?: boolean }
 
+/** Categories, tags and hosts always stay: hiding them would make them impossible to manage. */
+const useful = (always: boolean, count: number) => always || count > 0 || !ui.hideEmptyFilters
+
 const sections = computed<{ kind: Kind; title: string; rows: Row[] }[]>(() => {
   const n = counts.value
   const row = (kind: Kind, id: string, label: string, extra: Partial<Row> = {}): Row => ({
     kind, id, label, count: (n[kind] as Record<string, number>)[id] ?? 0, ...extra,
   })
   return [
-    { kind: 'status', title: t('torrents.status'), rows: statusFilters.map((f) => row('status', f, t(`torrents.filter_${f}`), { alarm: f === 'errored' })) },
+    { kind: 'status', title: t('torrents.status'), rows: statusFilters.filter((f) => useful(f === 'all' || filters.status === f, n.status[f])).map((f) => row('status', f, t(`torrents.filter_${f}`), { alarm: f === 'errored' })) },
     {
       kind: 'category', title: t('torrents.categories'), rows: [
         row('category', '', t('torrents.uncategorised')),
@@ -29,7 +33,7 @@ const sections = computed<{ kind: Kind; title: string; rows: Row[] }[]>(() => {
     { kind: 'tag', title: t('torrents.tags'), rows: [row('tag', '', t('torrents.untagged')), ...[...store.tags].sort(compareText).map((name) => row('tag', name, name))] },
     {
       kind: 'tracker', title: t('torrents.trackers'), rows: [
-        ...trackerIssues.map((issue) => row('tracker', issue, t(`torrents.issue_${issue.slice(1)}`), { alarm: issue !== ':none' })),
+        ...trackerIssues.filter((issue) => useful(filters.tracker === issue, n.tracker[issue]!)).map((issue) => row('tracker', issue, t(`torrents.issue_${issue.slice(1)}`))),
         ...[...hosts.value.keys()].sort(compareText).map((host) => row('tracker', host, host)),
       ],
     },
@@ -43,6 +47,10 @@ function choose(row: Row) {
   // Choosing the active one again removes it; "All" is the only way out for the status.
   if (row.kind === 'status') filters.status = row.id as typeof filters.status
   else filters[row.kind] = active(row) ? null : row.id
+}
+function onDouble(row: Row) {
+  // The two clicks before this one switched the filter on and off again.
+  if (ui.dblclickFilter === 'reset') Object.assign(filters, { status: 'all', category: null, tag: null, tracker: null, [row.kind]: row.id })
 }
 function onMenu(row: Row) {
   // Bulk actions apply to what is listed, so the list must show this filter first.
@@ -69,7 +77,7 @@ const add = (kind: Kind) => (kind === 'category' ? (editing.value = { name: '', 
       </summary>
       <ul>
         <li v-for="r in s.rows" :key="r.id" class="row" :class="{ active: active(r) }" @contextmenu.prevent="onMenu(r)">
-          <button type="button" class="pick row grow" :aria-pressed="active(r)" :style="{ paddingLeft: `${8 + (r.depth ?? 0) * 16}px` }" :title="r.id && r.kind !== 'status' ? r.label : undefined" @click="choose(r)">
+          <button type="button" class="pick row grow" :aria-pressed="active(r)" :style="{ paddingLeft: `${8 + (r.depth ?? 0) * 16}px` }" :title="r.id && r.kind !== 'status' ? r.label : undefined" @click="choose(r)" @dblclick="onDouble(r)">
             <span class="truncate grow">{{ r.label }}</span>
           </button>
           <button v-if="r.children" type="button" class="icon-btn mini" :aria-expanded="!collapsed.has(r.id)" :aria-label="t('torrents.subcategories', { name: r.label })" @click="fold(r.id)">

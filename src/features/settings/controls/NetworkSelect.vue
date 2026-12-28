@@ -4,7 +4,6 @@ import { get } from '@/lib/api'
 import { appPrefs } from '@/lib/app-prefs'
 import { t } from '@/lib/i18n'
 import { change, read } from '../draft'
-import Picker from './Picker.vue'
 
 /** Interface picker, and the picker of that interface's addresses. */
 const { entry, id } = defineProps<{ entry: { key: string }; id: string; disabled?: boolean }>()
@@ -38,7 +37,7 @@ function pick(value: string) {
 </script>
 
 <template>
-  <Picker :id :disabled :model-value="read(entry.key)" @update:model-value="pick(String($event))">
+  <select class="select" :id :disabled :value="read(entry.key)" @change="pick(($event.target as HTMLSelectElement).value)">
     <option v-for="option in options" :key="option.value" :value="option.value">{{ option.name }}</option>
-  </Picker>
+  </select>
 </template>

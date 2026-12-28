@@ -4,7 +4,7 @@ export default defineMessages(
   {
     // states
     state_downloading: 'Downloading', state_forcedDL: 'Forced download', state_metaDL: 'Fetching metadata', state_forcedMetaDL: 'Fetching metadata (forced)',
-    state_stalledDL: 'Stalled', state_uploading: 'Seeding', state_stalledUP: 'Seeding', state_forcedUP: 'Forced seeding',
+    state_stalledDL: 'Waiting for peers', state_uploading: 'Seeding', state_stalledUP: 'Seeding, idle', state_forcedUP: 'Forced seeding',
     state_queuedDL: 'Queued', state_queuedUP: 'Queued', state_checkingDL: 'Checking', state_checkingUP: 'Checking', state_checkingResumeData: 'Checking resume data',
     state_stoppedDL: 'Stopped', state_stoppedUP: 'Completed', state_moving: 'Moving', state_missingFiles: 'Missing files', state_error: 'Error', state_unknown: 'Unknown',
     // rows
@@ -21,7 +21,7 @@ export default defineMessages(
     allStarted: 'All torrents started', allStopped: 'All torrents stopped',
     count: '{n} torrent | {n} torrents', shownOf: '{n} of {total} torrents',
     // search and sort
-    searchBy: 'Search torrents', searchField: 'Search in', regex: 'Regular expression', badPattern: 'This regular expression is not valid',
+    searchBy: 'Filter this list', searchField: 'Filter by', regex: 'Regular expression', badPattern: 'This regular expression is not valid',
     field_name: 'Name', field_save_path: 'Save path', field_infohash_v1: 'Info hash v1', field_infohash_v2: 'Info hash v2',
     sortBy: 'Sort by', sortedBy: 'Sort, now by {column}', ascending: 'Ascending', descending: 'Descending', moreFields: 'More fields', queueOrder: 'Queue position',
     // columns
@@ -40,13 +40,12 @@ export default defineMessages(
     filter_all: 'All', filter_downloading: 'Downloading', filter_seeding: 'Seeding', filter_completed: 'Completed', filter_running: 'Running', filter_stopped: 'Stopped',
     filter_active: 'Active', filter_inactive: 'Inactive', filter_stalled: 'Stalled', filter_stalled_uploading: 'Stalled uploading', filter_stalled_downloading: 'Stalled downloading',
     filter_checking: 'Checking', filter_moving: 'Moving', filter_errored: 'Errored',
-    issue_none: 'Trackerless', issue_error: 'Tracker error', issue_announce: 'Announce error', issue_warning: 'Tracker warning',
+    issue_none: 'Trackerless', issue_error: 'Tracker error', issue_announce: 'Tracker unreachable', issue_warning: 'Tracker warning',
     onShown: 'On the {n} torrent listed | On the {n} torrents listed',
     // selection and bulk actions
     selectTorrents: 'Select torrents', selected: '{n} selected', selectAll: 'Select all', invert: 'Invert', deselect: 'Deselect', endSelection: 'End selection', selectOne: 'Select {name}',
     start: 'Start', stop: 'Stop', forceStart: 'Force start', removeTorrents: 'Remove torrents',
-    started: 'Torrent started | {n} torrents started', forceStarted: 'Torrent force started | {n} torrents force started', stopped: 'Torrent stopped | {n} torrents stopped', removed: 'Torrent removed | {n} torrents removed',
-    removeTitle: 'Remove torrent? | Remove {n} torrents?', removeMany: 'The {n} torrents leave qBittorrent.', deleteFiles: 'Also delete the downloaded files',
+    forceStarted: 'Torrent force started | {n} torrents force started',
     // categories
     newCategory: 'New category', newSubcategory: 'New subcategory', editCategory: 'Edit category', removeCategory: 'Remove category',
     removeCategoryTitle: 'Remove category {name}?', removeCategoryText: 'Its subcategories go too. {n} torrent stays, moved to the parent category if there is one. | Its subcategories go too. {n} torrents stay, moved to the parent category if there is one.',
@@ -67,7 +66,7 @@ export default defineMessages(
   },
   {
     state_downloading: 'In download', state_forcedDL: 'Download forzato', state_metaDL: 'Recupero metadati', state_forcedMetaDL: 'Recupero metadati (forzato)',
-    state_stalledDL: 'In stallo', state_uploading: 'In seed', state_stalledUP: 'In seed', state_forcedUP: 'Seed forzato',
+    state_stalledDL: 'In attesa di peer', state_uploading: 'In seed', state_stalledUP: 'In seed, inattivo', state_forcedUP: 'Seed forzato',
     state_queuedDL: 'In coda', state_queuedUP: 'In coda', state_checkingDL: 'Verifica', state_checkingUP: 'Verifica', state_checkingResumeData: 'Verifica dati di ripresa',
     state_stoppedDL: 'Fermato', state_stoppedUP: 'Completato', state_moving: 'Spostamento', state_missingFiles: 'File mancanti', state_error: 'Errore', state_unknown: 'Sconosciuto',
     doneOf: '{done} di {size}', ratioShort: 'rapporto {ratio}', actionsFor: 'Azioni per {name}',
@@ -81,7 +80,7 @@ export default defineMessages(
     startAllText: 'Partono tutti, anche quelli che avevi fermato.', stopAllText: 'Si fermano tutti, anche quelli nascosti dai filtri.',
     allStarted: 'Tutti i torrent avviati', allStopped: 'Tutti i torrent fermati',
     count: '{n} torrent', shownOf: '{n} di {total} torrent',
-    searchBy: 'Cerca nei torrent', searchField: 'Cerca in', regex: 'Espressione regolare', badPattern: 'Espressione regolare non valida',
+    searchBy: 'Filtra l’elenco', searchField: 'Filtra per', regex: 'Espressione regolare', badPattern: 'Espressione regolare non valida',
     field_name: 'Nome', field_save_path: 'Percorso', field_infohash_v1: 'Info hash v1', field_infohash_v2: 'Info hash v2',
     sortBy: 'Ordina per', sortedBy: 'Ordina, ora per {column}', ascending: 'Crescente', descending: 'Decrescente', moreFields: 'Altri campi', queueOrder: 'Posizione in coda',
     columns: 'Colonne', shown: 'Visibili', hidden: 'Nascoste', resetColumns: 'Ripristina', queueingOff: 'la coda è disattivata',
@@ -98,12 +97,11 @@ export default defineMessages(
     filter_all: 'Tutti', filter_downloading: 'In download', filter_seeding: 'In seed', filter_completed: 'Completati', filter_running: 'Avviati', filter_stopped: 'Fermati',
     filter_active: 'Attivi', filter_inactive: 'Inattivi', filter_stalled: 'In stallo', filter_stalled_uploading: 'Upload in stallo', filter_stalled_downloading: 'Download in stallo',
     filter_checking: 'In verifica', filter_moving: 'In spostamento', filter_errored: 'Con errori',
-    issue_none: 'Senza tracker', issue_error: 'Errore tracker', issue_announce: 'Errore di annuncio', issue_warning: 'Avviso tracker',
+    issue_none: 'Senza tracker', issue_error: 'Errore tracker', issue_announce: 'Tracker non raggiungibile', issue_warning: 'Avviso tracker',
     onShown: 'Sul torrent in elenco | Sui {n} torrent in elenco',
     selectTorrents: 'Seleziona torrent', selected: '{n} selezionato | {n} selezionati', selectAll: 'Seleziona tutti', invert: 'Inverti', deselect: 'Deseleziona', endSelection: 'Termina selezione', selectOne: 'Seleziona {name}',
     start: 'Avvia', stop: 'Ferma', forceStart: 'Forza avvio', removeTorrents: 'Rimuovi torrent',
-    started: 'Torrent avviato | {n} torrent avviati', forceStarted: 'Avvio forzato | Avvio forzato per {n} torrent', stopped: 'Torrent fermato | {n} torrent fermati', removed: 'Torrent rimosso | {n} torrent rimossi',
-    removeTitle: 'Rimuovere il torrent? | Rimuovere {n} torrent?', removeMany: 'I {n} torrent vengono tolti da qBittorrent.', deleteFiles: 'Elimina anche i file scaricati',
+    forceStarted: 'Avvio forzato | Avvio forzato per {n} torrent',
     newCategory: 'Nuova categoria', newSubcategory: 'Nuova sottocategoria', editCategory: 'Modifica categoria', removeCategory: 'Rimuovi categoria',
     removeCategoryTitle: 'Rimuovere la categoria {name}?', removeCategoryText: 'Spariscono anche le sottocategorie. {n} torrent resta e passa alla categoria superiore, se c’è. | Spariscono anche le sottocategorie. {n} torrent restano e passano alla categoria superiore, se c’è.',
     removeUnused: 'Rimuovi inutilizzati ({n})', removeUnusedCategories: 'Rimuovere le categorie inutilizzate?', categoriesRemoved: 'Categoria rimossa | {n} categorie rimosse',

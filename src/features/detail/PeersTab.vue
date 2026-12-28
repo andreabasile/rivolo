@@ -99,9 +99,9 @@ async function add() {
   await reload()
 }
 async function ban(ids: string[]) {
+  targets.value = []
   const answer = await ask({ title: t('detail.banTitle', { n: ids.length }), text: `${ids.join('\n')}\n${t('detail.banText')}`, confirm: t('detail.ban'), danger: true })
   if (!answer || !(await attempt(() => post('transfer/banPeers', { peers: ids.join('|') }), t('detail.banned', { n: ids.length })))) return
-  targets.value = []
   stop()
   await reload()
 }
@@ -189,7 +189,7 @@ function copyIds(ids: string[]) {
 .go { margin-left: -4px; }
 .group { margin-top: var(--s4); }
 @media (min-width: 1024px) {
-  .peers { --cols: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 80px 74px 84px 84px 84px 84px; }
+  .peers { --cols: minmax(165px, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 70px 66px 76px 76px 76px 76px; }
   .line { display: grid; grid-template-columns: var(--cols); }
   .end { text-align: right; }
   .check input { width: 16px; height: 16px; }
