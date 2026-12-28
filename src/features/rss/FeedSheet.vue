@@ -52,7 +52,11 @@ async function submit() {
     if (!node) {
       if (kind === 'folder') return post('rss/addFolder', { path })
       // Without a name qBittorrent uses the URL, then the title once the feed is fetched.
-      return post('rss/addFeed', { url, path: form.name.trim() ? path : joinPath(form.folder, url), refreshInterval: interval })
+      const added = form.name.trim() ? path : joinPath(form.folder, url)
+      await post('rss/addFeed', { url, path: added, refreshInterval: interval })
+      // With automatic updates off, a new feed would stay empty until refreshed by hand.
+      if (!appPrefs.value.rss_processing_enabled) await post('rss/refreshItem', { itemPath: added }).catch(() => {})
+      return
     }
     if (path !== node.path) await moveItem(node, path)
     // Before the tree reloads, or the page would look for the old path.

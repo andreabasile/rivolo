@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { ChevronRight, Copy, ListChecks, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-vue-next'
 import { get, post } from '@/lib/api'
-import { ask, attempt, copy } from '@/lib/feedback'
+import { ask, attempt, copy, toast } from '@/lib/feedback'
 import { date, duration, number } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { refresh, store } from '@/lib/sync'
@@ -70,11 +70,17 @@ async function run(action: () => Promise<unknown>, success?: string) {
   await Promise.all([reload(), refresh()])
   return true
 }
-async function add() {
+async function add(value = ''): Promise<void> {
   const answer = await ask({
     title: t('detail.addTrackers'), confirm: t('common.add'),
-    input: { label: t('detail.addTrackersLabel'), multiline: true, placeholder: 'udp://tracker.example.org:1337/announce' },
+    input: { label: t('detail.addTrackersLabel'), multiline: true, value, placeholder: 'udp://tracker.example.org:1337/announce' },
   })
+  // qBittorrent drops what it cannot parse without saying so.
+  const wrong = answer?.value.split('\n').map((line) => line.trim()).find((line) => line && !/^(https?|udp|wss?):\/\/[^\s/]+/i.test(line))
+  if (wrong) {
+    toast(t('detail.trackerInvalid', { url: wrong }), { error: true })
+    return add(answer!.value)
+  }
   if (answer?.value.trim()) await run(() => post('torrents/addTrackers', { hash: torrent.hash, urls: answer.value.trim() }), t('detail.trackersAdded'))
 }
 const reannounce = (urls?: string[]) =>
@@ -101,7 +107,7 @@ function copyUrls(urls: string[]) {
   <LoadState v-if="!loaded" :failed @retry="reload" />
   <div v-else :class="{ selecting }">
     <div class="row tools">
-      <button type="button" class="btn" @click="add"><Plus aria-hidden="true" />{{ t('common.add') }}</button>
+      <button type="button" class="btn" @click="add()"><Plus aria-hidden="true" />{{ t('common.add') }}</button>
       <button type="button" class="btn" :disabled="stopped || !trackers.length" :title="stopped ? t('detail.startToAnnounce') : undefined" @click="reannounce()"><RefreshCw aria-hidden="true" />{{ t('detail.reannounceAll') }}</button>
       <span class="grow" />
       <button v-if="trackers.length" type="button" class="icon-btn" :aria-label="t('detail.select')" :title="t('detail.select')" :aria-pressed="selecting" @click="selecting ? stop() : (selecting = true)"><ListChecks /></button>

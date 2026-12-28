@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { pending } from './lib/feedback'
 import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { ArrowDownUp, Menu, Rss, Globe } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
@@ -33,7 +34,11 @@ async function connect() {
 }
 onMounted(connect)
 watch(authenticated, (yes, before) => {
-  if (!yes) return stopSync()
+  if (!yes) {
+    // An open confirmation would stay on top of the login page and block it.
+    pending.resolve(null)
+    return stopSync()
+  }
   startSync()
   void syncUiPrefs()
   if (before === false) void loadAppPrefs().catch(() => {})
