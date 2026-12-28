@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tagsOf } from '@/lib/labels'
 import { computed, nextTick, ref, watch, type Component } from 'vue'
 import { ArrowDownUp, ChevronLeft, ChevronsRight, Copy, Folder, FolderInput, Gauge, ListOrdered, PencilLine, Play, SlidersHorizontal, Square, Tag, Trash2 } from 'lucide-vue-next'
 import { post } from '@/lib/api'
@@ -18,7 +19,7 @@ import ShareView from './ShareView.vue'
 import SpeedView from './SpeedView.vue'
 import SslView from './SslView.vue'
 import { act, actionTargets, busy, removeTorrents, startTorrents, stopTorrents } from './index'
-import { common, isFinished, possible, shareMode, tagsOf } from './selection'
+import { common, isFinished, possible, shareMode } from './selection'
 
 type View = 'category' | 'tags' | 'details' | 'location' | 'speed' | 'share' | 'queue' | 'copy' | 'advanced' | 'ssl'
 const view = ref<View>()

@@ -90,7 +90,7 @@ export default defineMessages(
     shareDefault: 'Predefiniti', shareDefaultHint: 'Quelli della categoria o di qBittorrent',
     shareNone: 'Nessun limite', shareNoneHint: 'Condivide finché non lo fermi', shareCustom: 'Personalizzati',
     shareMixed: 'I torrent selezionati hanno limiti diversi. Salvando li sostituisci tutti.',
-    ratio: 'Rapporto', seedingTime: 'Tempo di condivisione, minuti', inactiveTime: 'Tempo di condivisione inattiva, minuti',
+    ratio: 'Rapporto', seedingTime: 'Tempo di seed, minuti', inactiveTime: 'Tempo di seed inattivo, minuti',
     noLimit: 'Nessun limite', shareEmpty: 'Imposta almeno un limite.',
     when: 'Quando intervenire', modeDefault: 'Predefinito (un limite qualsiasi)', modeAny: 'Un limite qualsiasi raggiunto', modeAll: 'Tutti i limiti raggiunti',
     then: 'Cosa fare', actionDefault: 'Predefinito', actionStop: 'Ferma', actionRemove: 'Rimuovi e conserva i file',
@@ -99,7 +99,7 @@ export default defineMessages(
     position: 'Posizione {list}', top: 'Sposta in cima', up: 'Sposta su', down: 'Sposta giù', bottom: 'Sposta in fondo',
 
     sequential: 'Download sequenziale', sequentialHint: 'Parti in ordine, per guardare mentre scarica',
-    firstLast: 'Prima e ultima parte per prime', firstLastHint: 'Permette l’anteprima prima della fine',
+    firstLast: 'Inizia dalla prima e dall’ultima parte', firstLastHint: 'Permette l’anteprima prima della fine',
     superSeeding: 'Super seeding', superSeedingHint: 'Invia meno dati quando sei l’unico seed',
     recheck: 'Forza ricontrollo', recheckHint: 'Verifica i file sul disco',
     recheckTitle: 'Ricontrollare il torrent? | Ricontrollare {n} torrent?', recheckText: 'I trasferimenti si fermano finché i file non sono verificati. Può volerci un po’.',

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isValidCategory } from '@/lib/labels'
 import { computed, onUnmounted, reactive, ref, useTemplateRef, watch } from 'vue'
 import { ChevronRight, CircleAlert, CircleCheck, FilePlus, X } from 'lucide-vue-next'
 import { ApiError, get, post } from '@/lib/api'
@@ -91,7 +92,7 @@ function remove(item: Item) {
 const choice = ref('')
 const categoryNames = computed(() => Object.keys(store.categories).sort((a, b) => a.localeCompare(b)))
 const categoryError = computed(() =>
-  choice.value === NEW && /\\|^\/|\/$|\/\//.test(options.category.trim()) ? t('add.categoryInvalid') : undefined)
+  choice.value === NEW && options.category.trim() && !isValidCategory(options.category.trim()) ? t('add.categoryInvalid') : undefined)
 watch(choice, (name) => (options.category = name === NEW ? '' : name))
 get<Record<string, unknown>>('clientdata/load', { keys: JSON.stringify([DEFAULT_CATEGORY]) }).then((data) => {
   const name = data[DEFAULT_CATEGORY]

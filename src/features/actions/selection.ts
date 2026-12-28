@@ -8,7 +8,6 @@ export function common<K extends keyof Torrent>(torrents: Torrent[], key: K): To
 }
 
 export const joinHashes = (torrents: Torrent[]) => torrents.map((x) => x.hash).join('|')
-export const tagsOf = (torrent: Pick<Torrent, 'tags'>) => (torrent.tags ? torrent.tags.split(', ') : [])
 
 /** What Enter means in "find or create": the label with exactly that name, or a new one. */
 export function typedLabel(text: string, labels: string[]): { name: string; isNew: boolean } | undefined {

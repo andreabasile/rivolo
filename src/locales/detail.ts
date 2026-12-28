@@ -57,7 +57,7 @@ export default defineMessages(
     aboutDHT: 'distributed network', aboutPeX: 'peer exchange', aboutLSD: 'local network',
 
     address: 'Address', port: 'Port', hostName: 'Host name', country: 'Country', client: 'Client', peerId: 'Peer ID client', connection: 'Connection', flags: 'Flags',
-    relevance: 'Relevance', relevanceHint: 'Share of your missing pieces that this peer has', contribution: 'Contribution', contributionHint: 'Share of this peer\'s data that came from you',
+    relevance: 'Relevance', relevanceHint: 'Share of your missing pieces that this peer has', contribution: 'Contribution', contributionHint: 'Share of this peer’s data that came from you',
     connecting: 'Connecting…', unknown: 'Unknown', nPeers: '{n} peer | {n} peers', peerLeft: 'This peer has disconnected.',
     noPeersStopped: 'No peers while the torrent is stopped.', noPeersYet: 'No peers connected yet. They appear here as they are found.',
     addPeers: 'Add peers', addPeersLabel: 'One per line, as address:port', peersAdded: 'Peers added: {added}, failed: {failed}',
@@ -78,7 +78,7 @@ export default defineMessages(
     start: 'Avvia', stop: 'Ferma', moreActions: 'Altre azioni', actions: 'Azioni', details: 'Dettagli',
     gone: 'Torrent non trovato', goneText: 'È stato rimosso da qBittorrent, da qui o da un altro dispositivo.', toList: 'Vai ai torrent',
     loadFailed: 'Caricamento non riuscito',
-    left: 'ancora {time}', progress: 'Progresso', download: 'Download', upload: 'Upload',
+    left: 'ancora {time}', progress: 'Avanzamento', download: 'Download', upload: 'Upload',
 
     help_error: 'qBittorrent ha fermato il torrent per un errore. Il registro spiega il motivo; spesso il disco è pieno o non scrivibile.',
     help_missingFiles: 'I file non sono dove qBittorrent li aspetta. Rimettili al loro posto o cambia il percorso, poi forza il ricontrollo.',
@@ -95,9 +95,9 @@ export default defineMessages(
     popularity: 'Popolarità', popularityHint: 'Rapporto diviso per i mesi di attività',
     eta: 'Tempo stimato', timeActive: 'Durata attività', seededFor: '{a} (condiviso per {b})',
     seeds: 'Seed', ofTotal: '{a} ({b} in totale)', connections: 'Connessioni', ofMax: '{a} (max {b})',
-    wasted: 'Sprecati', reannounceIn: 'Riannuncio tra', lastSeen: 'Visto completo l\'ultima volta', never: 'Mai',
+    wasted: 'Sprecati', reannounceIn: 'Riannuncio tra', lastSeen: 'Ultima copia completa vista', never: 'Mai',
     totalSize: 'Dimensione totale', category: 'Categoria', noCategory: 'Nessuna', tags: 'Tag', private: 'Privato', addedOn: 'Aggiunto il', completedOn: 'Completato il',
-    createdOn: 'Creato il', createdBy: 'Creato da', savePath: 'Percorso salvataggio', downloadPath: 'Percorso file incompleti',
+    createdOn: 'Creato il', createdBy: 'Creato da', savePath: 'Percorso di salvataggio', downloadPath: 'Percorso file incompleti',
     hashV1: 'Info hash v1', hashV2: 'Info hash v2', torrentId: 'ID torrent', comment: 'Commento', notAvailable: 'N/D',
 
     select: 'Seleziona', selection: 'Selezione', stopSelecting: 'Termina selezione', selected: '{n} selezionato | {n} selezionati',
@@ -128,7 +128,7 @@ export default defineMessages(
     copyUrl: 'Copia URL', otherSources: 'Altre fonti di peer', sourceSummary: 'Seed {seeds} · Leech {leeches}',
     aboutDHT: 'rete distribuita', aboutPeX: 'scambio di peer', aboutLSD: 'rete locale',
 
-    address: 'Indirizzo', port: 'Porta', hostName: 'Nome host', country: 'Paese', client: 'Client', peerId: 'Client dall\'ID peer', connection: 'Connessione', flags: 'Flag',
+    address: 'Indirizzo', port: 'Porta', hostName: 'Nome host', country: 'Paese', client: 'Client', peerId: 'Client dall’ID peer', connection: 'Connessione', flags: 'Flag',
     relevance: 'Rilevanza', relevanceHint: 'Quota delle parti che ti mancano e che questo peer possiede', contribution: 'Contributo', contributionHint: 'Quota dei dati di questo peer arrivata da te',
     connecting: 'Connessione…', unknown: 'Sconosciuto', nPeers: '{n} peer | {n} peer', peerLeft: 'Questo peer si è disconnesso.',
     noPeersStopped: 'Nessun peer mentre il torrent è fermo.', noPeersYet: 'Ancora nessun peer connesso. Compaiono qui man mano che vengono trovati.',

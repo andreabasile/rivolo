@@ -22,9 +22,9 @@ export default defineMessages(
   {
     title: 'Crea torrent', new: 'Nuovo torrent', empty: 'Nessun torrent creato', emptyText: 'Crea un .torrent da file che qBittorrent può già raggiungere.',
     sourcePath: 'File o cartella da condividere', sourcePathHint: 'Un percorso sul computer di qBittorrent',
-    startSeeding: 'Avvia subito il seeding', private: 'Torrent privato', privateHint: 'I peer arrivano solo dai suoi tracker, non dalla rete DHT',
+    startSeeding: 'Avvia subito il seed', private: 'Torrent privato', privateHint: 'I peer arrivano solo dai suoi tracker, non dalla rete DHT',
     trackers: 'Tracker', trackersHint: 'Uno per riga. Una riga vuota inizia un nuovo livello.', options: 'Opzioni',
-    format: 'Formato torrent', hybrid: 'Ibrido', pieceSize: 'Dimensione segmento', auto: 'Automatica',
+    format: 'Formato torrent', hybrid: 'Ibrido', pieceSize: 'Dimensione delle parti', auto: 'Automatica',
     ignoreDotfiles: 'Ignora i dotfile', ignoreDotfilesHint: 'Esclude i file il cui nome inizia con un punto',
     align: 'Ottimizza allineamento', alignLimit: 'Allinea i file più grandi di (KiB)',
     webSeeds: 'Seed web', webSeedsHint: 'Un URL per riga', comment: 'Commento', source: 'Sorgente',

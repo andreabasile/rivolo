@@ -1,3 +1,4 @@
+import { parentCategory } from '@/lib/labels'
 import type { AppPrefs } from '@/lib/app-prefs'
 import type { Category } from '@/lib/types'
 
@@ -9,10 +10,6 @@ export const limitActions = ['Stop', 'Remove', 'RemoveWithContent', 'EnableSuper
 
 export type Limits = Pick<Category, (typeof limitKeys)[number] | 'share_limits_mode' | 'share_limit_action'>
 
-/** Same rule as Session::isValidCategoryName: no backslash, no leading, trailing or double slash. */
-export const isValidCategory = (name: string) => /^[^\\/]+(\/[^\\/]+)*$/.test(name)
-
-export const parentCategory = (name: string) => name.slice(0, Math.max(0, name.lastIndexOf('/')))
 
 /** What a category's unset limits resolve to: its ancestors first, then the global preferences. */
 export function resolveLimits(name: string, categories: Record<string, Category>, prefs: AppPrefs): Limits {

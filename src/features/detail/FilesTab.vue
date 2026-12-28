@@ -16,7 +16,7 @@ import LoadState from './LoadState.vue'
 import SelectionBar from './SelectionBar.vue'
 import VirtualList from './VirtualList.vue'
 import { MIXED, buildTree, compareNodes, elide, fileNode, flatten, initiallyExpanded, joinPath, matchesFilter, parentPath, type FileNode, type FileSort, type TorrentFile } from './file-tree'
-import { isDesktop } from './media'
+import { isDesktop } from '@/lib/media'
 import { usePoll } from './poll'
 import { useSelection } from './selection'
 

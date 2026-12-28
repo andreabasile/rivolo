@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isDesktop } from '@/lib/media'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { ArrowDown, ArrowUp, Check, CheckCheck, Download, Ellipsis, ListChecks, Plug, RotateCw, Search, SlidersHorizontal, Square, TriangleAlert, X } from 'lucide-vue-next'
 import { bytes, date, number } from '@/lib/format'
@@ -96,11 +97,6 @@ const failure = computed(() => {
   return names.length ? t('search.pluginFailed', { names: names.join(', ') }) : t('search.someFailed')
 })
 
-const desktop = matchMedia('(min-width: 1024px)')
-const wide = ref(desktop.matches)
-const onWidth = () => (wide.value = desktop.matches)
-desktop.addEventListener('change', onWidth)
-onUnmounted(() => desktop.removeEventListener('change', onWidth))
 
 const marked = ref<ReadonlySet<number>>(new Set())
 /** Phone only: rows select instead of opening. */
@@ -127,8 +123,8 @@ async function onCheck(e: MouseEvent, id: number) {
   ;(e.target as HTMLInputElement).checked = marked.value.has(id)
 }
 function onRow(e: MouseEvent, r: (typeof visible.value)[number]) {
-  if (selecting.value && !wide.value) return select(r.id, 'toggle')
-  if (wide.value && (e.shiftKey || e.metaKey || e.ctrlKey)) return select(r.id, e.shiftKey ? 'range' : 'toggle')
+  if (selecting.value && !isDesktop.value) return select(r.id, 'toggle')
+  if (isDesktop.value && (e.shiftKey || e.metaKey || e.ctrlKey)) return select(r.id, e.shiftKey ? 'range' : 'toggle')
   picked.value = r
 }
 
@@ -180,9 +176,9 @@ function run(action: typeof stopJob) {
 </script>
 
 <template>
-  <Page :title="selecting && !wide ? t('search.selected', { n: selected.length }) : t('search.title')">
+  <Page :title="selecting && !isDesktop ? t('search.selected', { n: selected.length }) : t('search.title')">
     <template #actions>
-      <template v-if="selecting && !wide">
+      <template v-if="selecting && !isDesktop">
         <button type="button" class="icon-btn" :aria-label="allSelected ? t('search.selectNone') : t('search.selectAll')" :aria-pressed="allSelected" @click="allSelected ? (marked = new Set()) : selectAll()"><CheckCheck /></button>
         <button type="button" class="icon-btn" :aria-label="t('search.endSelection')" @click="clearSelection"><X /></button>
       </template>
@@ -227,7 +223,7 @@ function run(action: typeof stopJob) {
       <template v-if="activeJob">
         <Tabs v-model="activeTab" class="tabs" :tabs :label="t('search.searches')" />
         <div class="row bar">
-          <div v-if="wide && selected.length" class="row grow">
+          <div v-if="isDesktop && selected.length" class="row grow">
             <span class="num small">{{ t('search.selected', { n: selected.length }) }}</span>
             <BulkBar :rows="selected" @done="clearSelection" />
             <button type="button" class="btn ghost" @click="clearSelection">{{ t('search.selectNone') }}</button>
@@ -245,7 +241,7 @@ function run(action: typeof stopJob) {
         </details>
 
         <template v-if="visible.length">
-          <div v-if="wide" class="head" :class="{ dated: ui.dateFormat !== 'auto' }">
+          <div v-if="isDesktop" class="head" :class="{ dated: ui.dateFormat !== 'auto' }">
             <input type="checkbox" :checked="allSelected" :indeterminate="selected.length > 0 && !allSelected" :aria-label="t('search.selectAll')" @change="allSelected ? clearSelection() : selectAll()" />
             <div class="grid">
               <button v-for="c in columns" :key="c.key" type="button" :class="c.key" :aria-pressed="searchPrefs.sort === c.key" @click="sortBy(c.key)">
@@ -255,9 +251,9 @@ function run(action: typeof stopJob) {
           </div>
           <ul class="list" :class="{ dated: ui.dateFormat !== 'auto' }" @keydown.esc="clearSelection" @mousedown.shift.prevent>
             <li v-for="r in visible.slice(0, limit)" :key="r.id" :class="{ selected: marked.has(r.id) }">
-              <input v-if="wide" type="checkbox" :checked="marked.has(r.id)" :aria-label="t('search.selectOne', { name: r.fileName })" @click="onCheck($event, r.id)" />
+              <input v-if="isDesktop" type="checkbox" :checked="marked.has(r.id)" :aria-label="t('search.selectOne', { name: r.fileName })" @click="onCheck($event, r.id)" />
               <span v-else-if="selecting" class="tick" aria-hidden="true"><Check v-if="marked.has(r.id)" /></span>
-              <button type="button" class="result grid" :role="selecting && !wide ? 'checkbox' : undefined" :aria-checked="selecting && !wide ? marked.has(r.id) : undefined" @click="onRow($event, r)">
+              <button type="button" class="result grid" :role="selecting && !isDesktop ? 'checkbox' : undefined" :aria-checked="selecting && !isDesktop ? marked.has(r.id) : undefined" @click="onRow($event, r)">
                 <span class="fileName break">{{ r.fileName }}</span>
                 <span class="fileSize num">{{ r.fileSize < 0 ? '–' : bytes(r.fileSize) }}</span>
                 <span class="nbSeeders num" :class="{ good: r.nbSeeders > 0 }"><ArrowUp aria-hidden="true" />{{ count(r.nbSeeders) }}<span class="sr-only"> {{ t('search.seeds') }}</span></span>
@@ -265,7 +261,7 @@ function run(action: typeof stopJob) {
                 <span class="engineName truncate">{{ site(r) }}</span>
                 <span class="pubDate num">{{ day(r.pubDate) }}</span>
               </button>
-              <button v-if="wide || !selecting" type="button" class="icon-btn" :disabled="sent.has(r.fileUrl)" :aria-label="sent.has(r.fileUrl) ? t('search.downloaded') : t('search.downloadName', { name: r.fileName })" @click="downloadResults([r])">
+              <button v-if="isDesktop || !selecting" type="button" class="icon-btn" :disabled="sent.has(r.fileUrl)" :aria-label="sent.has(r.fileUrl) ? t('search.downloaded') : t('search.downloadName', { name: r.fileName })" @click="downloadResults([r])">
                 <component :is="sent.has(r.fileUrl) ? Check : Download" />
               </button>
             </li>
@@ -283,13 +279,13 @@ function run(action: typeof stopJob) {
       </template>
     </template>
 
-    <div v-if="selecting && !wide" class="dock"><BulkBar :rows="selected" @done="clearSelection" /></div>
+    <div v-if="selecting && !isDesktop" class="dock"><BulkBar :rows="selected" @done="clearSelection" /></div>
 
     <PluginsSheet v-if="sheet === 'plugins'" @close="sheet = undefined" />
     <FilterSheet v-if="sheet === 'filter' && activeJob" :filter="activeJob.filter" @close="sheet = undefined" @reset="resetFilters" />
     <Sheet v-if="sheet === 'options' && activeJob" :title="activeJob.pattern" @close="sheet = undefined">
       <MenuItem v-if="activeJob.running" :icon="Square" :label="t('search.stopSearch')" @click="run(stopJob)" />
-      <MenuItem v-if="!wide && visible.length" :icon="ListChecks" :label="t('search.select')" @click="sheet = undefined; selecting = true" />
+      <MenuItem v-if="!isDesktop && visible.length" :icon="ListChecks" :label="t('search.select')" @click="sheet = undefined; selecting = true" />
       <MenuItem :icon="RotateCw" :label="t('search.again')" @click="run(repeatJob)" />
       <MenuItem :icon="X" :label="t('search.close')" @click="run(closeJob)" />
       <MenuItem v-if="jobs.length > 1" :icon="X" :label="t('search.closeAll')" @click="closeAll" />

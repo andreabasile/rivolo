@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_KIB } from '@/lib/format'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { get, post } from '@/lib/api'
 import { attempt } from '@/lib/feedback'
@@ -7,7 +8,7 @@ import { refresh } from '@/lib/sync'
 import Field from '@/ui/Field.vue'
 import Sheet from '@/ui/Sheet.vue'
 import UnitInput from '@/ui/UnitInput.vue'
-import { limitKeys, MAX_KIB, type Limits } from './limits'
+import { limitKeys, type Limits } from './limits'
 
 const emit = defineEmits<{ close: [] }>()
 const current = ref<Limits | null>(null)

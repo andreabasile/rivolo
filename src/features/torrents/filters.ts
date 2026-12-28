@@ -1,3 +1,4 @@
+import { parentCategory, tagsOf } from '@/lib/labels'
 import { matchesStatus, statusFilters, type StatusFilter } from '@/lib/torrent-state'
 import type { Torrent } from '@/lib/types'
 
@@ -23,7 +24,6 @@ export interface Filters {
 export const noFilters = (): Filters =>
   ({ status: 'all', category: null, tag: null, tracker: null, text: '', field: 'name', regex: false })
 
-export const tagsOf = (t: Pick<Torrent, 'tags'>) => (t.tags ? t.tags.split(', ') : [])
 
 /** Host of a tracker URL, or the input itself when it is not a URL. */
 export function trackerHost(url: string): string {
@@ -91,7 +91,6 @@ export function matchesTracker(t: Torrent, tracker: string, hosts: Map<string, S
   }
 }
 
-const parentOf = (category: string) => category.slice(0, Math.max(0, category.lastIndexOf('/')))
 
 /** Torrents per filter value, regardless of the other filters, like the stock sidebar. */
 export function countTorrents(all: Torrent[], hosts: Map<string, Set<string>>) {
@@ -104,7 +103,7 @@ export function countTorrents(all: Torrent[], hosts: Map<string, Set<string>>) {
     known.add(t.hash)
     for (const f of statusFilters) if (matchesStatus(t, f)) status[f]++
     if (!t.category) category['']!++
-    for (let c = t.category; c; c = parentOf(c)) category[c] = (category[c] ?? 0) + 1
+    for (let c = t.category; c; c = parentCategory(c)) category[c] = (category[c] ?? 0) + 1
     if (!t.tags) tag['']!++
     for (const name of tagsOf(t)) tag[name] = (tag[name] ?? 0) + 1
   }
@@ -132,7 +131,7 @@ export function categoryTree(names: string[], collapsed: ReadonlySet<string> = n
   })
   for (const name of sorted) {
     const ancestors: string[] = []
-    for (let p = parentOf(name); p; p = parentOf(p)) if (known.has(p)) ancestors.push(p)
+    for (let p = parentCategory(name); p; p = parentCategory(p)) if (known.has(p)) ancestors.push(p)
     if (ancestors.some((a) => collapsed.has(a))) continue
     nodes.push({
       name,

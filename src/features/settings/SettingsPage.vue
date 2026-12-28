@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isDesktop } from '@/lib/media'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { ChevronRight, Search, SearchX, Unplug, X } from 'lucide-vue-next'
@@ -33,21 +34,16 @@ async function load() {
   }
 }
 
-const media = matchMedia('(min-width: 1024px)')
-const desktop = ref(media.matches)
-const onMedia = () => (desktop.value = media.matches)
 const onUnload = (e: BeforeUnloadEvent) => { if (dirty.value) e.preventDefault() }
 onMounted(() => {
   void load()
-  media.addEventListener('change', onMedia)
   addEventListener('beforeunload', onUnload)
 })
 onBeforeUnmount(() => {
-  media.removeEventListener('change', onMedia)
   removeEventListener('beforeunload', onUnload)
 })
 
-const current = computed(() => sections.find((section) => section.id === props.section) ?? (desktop.value ? sections[0] : undefined))
+const current = computed(() => sections.find((section) => section.id === props.section) ?? (isDesktop.value ? sections[0] : undefined))
 const available = (entry: Entry) => isAvailable(entry, appPrefs.value, build.value)
 const shown = (entry: Entry) => available(entry) && !blockedBy(entry, read, byKey)
 const groups = computed(() => (current.value?.groups ?? [])
@@ -63,7 +59,7 @@ const found = computed(() => sections
   }))
   .filter((result) => result.entries.length))
 watch(() => props.section, () => (query.value = ''))
-const searching = computed(() => query.value.trim() !== '' && (desktop.value || !props.section))
+const searching = computed(() => query.value.trim() !== '' && (isDesktop.value || !props.section))
 
 const count = computed(() => entries.filter((entry) => entry.key in draft || (entry.minutes && entry.minutes in draft)).length)
 const dirty = computed(() => Object.keys(draft).length > 0)
@@ -125,19 +121,19 @@ onBeforeRouteLeave(async () => {
 </script>
 
 <template>
-  <Page :title="!desktop && current ? t(`settings.sec_${current.id}`) : t('settings.title')" :back="!desktop && current ? '/settings' : '/more'">
+  <Page :title="!isDesktop && current ? t(`settings.sec_${current.id}`) : t('settings.title')" :back="!isDesktop && current ? '/settings' : '/more'">
     <div class="layout">
-      <aside v-if="desktop || !current">
+      <aside v-if="isDesktop || !current">
         <div class="search">
           <Search aria-hidden="true" />
           <input v-model="query" type="search" class="input" :placeholder="t('settings.searchPlaceholder')" :aria-label="t('settings.searchPlaceholder')" @keydown.esc="query = ''" />
           <button v-if="query" type="button" class="icon-btn" :aria-label="t('settings.clearSearch')" @click="query = ''"><X /></button>
         </div>
-        <nav v-if="desktop || !searching" :aria-label="t('settings.title')">
-          <RouterLink v-for="section in sections" :key="section.id" :to="`/settings/${section.id}`" :replace="desktop" :aria-current="desktop && !searching && section === current ? 'page' : undefined" @click="query = ''">
+        <nav v-if="isDesktop || !searching" :aria-label="t('settings.title')">
+          <RouterLink v-for="section in sections" :key="section.id" :to="`/settings/${section.id}`" :replace="isDesktop" :aria-current="isDesktop && !searching && section === current ? 'page' : undefined" @click="query = ''">
             <component :is="section.icon" aria-hidden="true" />
-            <span class="grow">{{ t(`settings.sec_${section.id}`) }}<span v-if="!desktop" class="muted small hint">{{ t(`settings.sec_${section.id}_hint`) }}</span></span>
-            <ChevronRight v-if="!desktop" class="muted" aria-hidden="true" />
+            <span class="grow">{{ t(`settings.sec_${section.id}`) }}<span v-if="!isDesktop" class="muted small hint">{{ t(`settings.sec_${section.id}_hint`) }}</span></span>
+            <ChevronRight v-if="!isDesktop" class="muted" aria-hidden="true" />
           </RouterLink>
         </nav>
       </aside>
@@ -155,7 +151,7 @@ onBeforeRouteLeave(async () => {
           </section>
         </template>
         <template v-else>
-          <h2 v-if="desktop" class="title">{{ t(`settings.sec_${current!.id}`) }}</h2>
+          <h2 v-if="isDesktop" class="title">{{ t(`settings.sec_${current!.id}`) }}</h2>
           <section v-for="group in groups" :key="group.title">
             <header class="row">
               <h3 class="grow">{{ t(`settings.${group.title}`) }}</h3>

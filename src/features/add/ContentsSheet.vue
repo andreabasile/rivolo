@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sleep } from '@/lib/sleep'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { ChevronRight, Download } from 'lucide-vue-next'
 import { ApiError, download, post } from '@/lib/api'
@@ -7,7 +8,7 @@ import { bytes, date } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import Sheet from '@/ui/Sheet.vue'
 import { buildTree, commonPriority, fileIndexes, priorities, visibleRows, type FileNode } from './files'
-import { wait, type Metadata } from './metadata'
+import { type Metadata } from './metadata'
 
 /** What a torrent contains, before adding it. Edits `state` in place. */
 const { source, downloader, state, locked } = defineProps<{
@@ -33,7 +34,7 @@ onMounted(async () => {
       error.value = e instanceof ApiError ? (e.status === 415 ? t('add.notTorrent') : e.message) : t('common.networkError')
       return
     }
-    await wait(pause)
+    await sleep(pause)
   }
 })
 

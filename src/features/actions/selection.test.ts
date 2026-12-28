@@ -1,6 +1,7 @@
+import { tagsOf } from '@/lib/labels'
 import { expect, it } from 'vitest'
 import type { Torrent } from '@/lib/types'
-import { common, possible, shareMode, tagsOf, typedLabel } from './selection'
+import { common, possible, shareMode, typedLabel } from './selection'
 
 const torrent = (patch: Partial<Torrent>) => ({ state: 'stalledUP', force_start: false, ...patch }) as Torrent
 

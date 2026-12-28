@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sleep } from '@/lib/sleep'
 import { computed, reactive, ref, watch } from 'vue'
 import { ApiError, get, post } from '@/lib/api'
 import { toast } from '@/lib/feedback'
@@ -73,7 +74,7 @@ async function execute(steps: RenameRequest[][]) {
       const all = await get<TorrentFile[]>('torrents/files', { hash })
       return files.map((index) => all[index]!.name)
     },
-    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    sleep,
   }, (done) => (progress.value = { done, total }))
   progress.value = null
   if (result.failed.length) outcome.value = result

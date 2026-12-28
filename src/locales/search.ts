@@ -69,8 +69,8 @@ export default defineMessages(
     download: 'Scarica', downloadName: 'Scarica {name}', downloaded: 'Inviato a qBittorrent', downloadOptions: 'Scarica con opzioni…',
     openPage: 'Apri la pagina di descrizione', copyName: 'Copia il nome', copyLink: 'Copia il link di download', copyPage: 'Copia l’indirizzo della pagina',
     select: 'Seleziona risultati', selected: '{n} selezionato | {n} selezionati', selectAll: 'Seleziona tutti', selectNone: 'Deseleziona tutti', selectOne: 'Seleziona {name}', endSelection: 'Termina la selezione', withOptions: 'Con opzioni…', copyLinks: 'Copia i link',
-    sentMany: '{n} torrent inviato a qBittorrent | {n} torrent inviati a qBittorrent', addedCount: '{n} aggiunto | {n} aggiunti', duplicateCount: '{n} già nella lista', failedCount: '{n} non riuscito | {n} non riusciti',
-    sent: 'Inviato a qBittorrent: {name}', duplicate: 'Già nella tua lista: {name}', downloadError: 'Download non riuscito: {name}',
+    sentMany: '{n} torrent inviato a qBittorrent | {n} torrent inviati a qBittorrent', addedCount: '{n} aggiunto | {n} aggiunti', duplicateCount: '{n} già nell’elenco', failedCount: '{n} non riuscito | {n} non riusciti',
+    sent: 'Inviato a qBittorrent: {name}', duplicate: 'Già nell’elenco: {name}', downloadError: 'Download non riuscito: {name}',
 
     plugins: 'Plugin di ricerca', installed: '{name} {version} installato', uninstalled: '{name} rimosso',
     uninstall: 'Disinstalla', uninstallName: 'Disinstalla {name}', uninstallTitle: 'Disinstallare {name}?', uninstallText: 'Non verrà più usato nelle ricerche. Potrai reinstallarlo in seguito.',

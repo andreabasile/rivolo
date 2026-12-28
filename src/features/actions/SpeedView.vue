@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_KIB } from '@/lib/format'
 import { ref } from 'vue'
 import { post } from '@/lib/api'
 import { t } from '@/lib/i18n'
@@ -12,7 +13,6 @@ const { torrents } = defineProps<{ torrents: Torrent[] }>()
 const emit = defineEmits<{ done: [] }>()
 
 // The server keeps limits as 32-bit bytes per second.
-const MAX_KIB = 2_097_151
 type Value = number | ''
 const initial = (key: 'dl_limit' | 'up_limit'): Value => {
   const limit = common(torrents, key)

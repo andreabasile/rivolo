@@ -1,6 +1,6 @@
 import { defineMessages } from '@/lib/i18n-define'
 
-// A preference's label is stored under its qBittorrent key; `<key>_hint` is the line below it.
+// A preference’s label is stored under its qBittorrent key; `<key>_hint` is the line below it.
 export default defineMessages(
   {
     // page

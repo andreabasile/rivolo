@@ -11,7 +11,7 @@ import FactList, { type Fact } from './FactList.vue'
 import LoadState from './LoadState.vue'
 import PieceHashes from './PieceHashes.vue'
 import PieceMap from './PieceMap.vue'
-import { isDesktop } from './media'
+import { isDesktop } from '@/lib/media'
 import { usePoll } from './poll'
 
 interface Properties {

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Turtle } from 'lucide-vue-next'
 import { speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
-import { setAltSpeed } from './mutations'
+import { setAlternativeLimits } from '@/lib/session'
 </script>
 
 <template>
@@ -12,7 +12,7 @@ import { setAltSpeed } from './mutations'
       <span class="one" :class="{ idle: !store.server.dl_info_speed }" style="--tone: var(--down)"><ArrowDown aria-hidden="true" />{{ speed(store.server.dl_info_speed ?? 0) }}</span>
       <span class="one" :class="{ idle: !store.server.up_info_speed }" style="--tone: var(--up)"><ArrowUp aria-hidden="true" />{{ speed(store.server.up_info_speed ?? 0) }}</span>
     </RouterLink>
-    <button type="button" class="icon-btn" :aria-pressed="!!store.server.use_alt_speed_limits" :aria-label="t('torrents.altSpeed')" :title="t('torrents.altSpeed')" @click="setAltSpeed(!store.server.use_alt_speed_limits)"><Turtle /></button>
+    <button type="button" class="icon-btn" :aria-pressed="!!store.server.use_alt_speed_limits" :aria-label="t('torrents.altSpeed')" :title="t('torrents.altSpeed')" @click="setAlternativeLimits(!store.server.use_alt_speed_limits)"><Turtle /></button>
   </div>
 </template>
 

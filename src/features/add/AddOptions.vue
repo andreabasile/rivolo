@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_KIB } from '@/lib/format'
 import { computed, ref } from 'vue'
 import { ChevronRight, Plus } from 'lucide-vue-next'
 import { get } from '@/lib/api'
@@ -96,8 +97,8 @@ get<typeof plugins.value>('search/plugins').then((list) => (plugins.value = list
         <Toggle v-model="o.firstLast" :label="t('add.firstLast')" />
       </div>
       <div class="pair">
-        <Field :label="t('add.dlLimit')"><UnitInput v-model="o.dlLimit" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
-        <Field :label="t('add.upLimit')"><UnitInput v-model="o.upLimit" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('add.dlLimit')"><UnitInput v-model="o.dlLimit" unit="KiB/s" decimal :max="MAX_KIB" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('add.upLimit')"><UnitInput v-model="o.upLimit" unit="KiB/s" decimal :max="MAX_KIB" :placeholder="t('common.unlimited')" /></Field>
       </div>
       <Field v-if="plugins.length" :label="t('add.downloader')">
         <select v-model="o.downloader" class="select">

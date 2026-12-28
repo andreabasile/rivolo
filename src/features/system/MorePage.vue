@@ -13,7 +13,7 @@ import MenuItem from '@/ui/MenuItem.vue'
 import Page from '@/ui/Page.vue'
 import { magnetProblem, registerMagnet } from './magnet'
 import { shutDown } from './power'
-import { toggleSession } from './session'
+import { toggleSession } from '@/lib/session'
 import { shortcutsOpen } from './shortcuts'
 
 interface Row { label: string; icon: Component; to?: string; run?: () => void; value?: string; hint?: string; danger?: boolean; disabled?: boolean; desktop?: boolean }

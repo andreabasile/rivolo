@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MAX_KIB } from '@/lib/format'
 import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
@@ -189,8 +190,8 @@ onBeforeRouteUpdate(mayLeave)
         <Field v-if="params.use_download_path !== false" :label="t('rss.incompletePath')"><PathInput v-model="params.download_path" /></Field>
         <Toggle v-model="forced" :label="t('rss.forceStart')" />
         <Toggle v-model="params.seed_mode" :label="t('rss.seedMode')" :hint="t('rss.seedModeHint')" />
-        <Field :label="t('rss.downloadLimit')"><UnitInput v-model="downloadLimit" class="short" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
-        <Field :label="t('rss.uploadLimit')"><UnitInput v-model="uploadLimit" class="short" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('rss.downloadLimit')"><UnitInput v-model="downloadLimit" class="short" unit="KiB/s" decimal :max="MAX_KIB" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('rss.uploadLimit')"><UnitInput v-model="uploadLimit" class="short" unit="KiB/s" decimal :max="MAX_KIB" :placeholder="t('common.unlimited')" /></Field>
         <ShareLimit v-model="params.ratio_limit" :label="t('rss.ratioLimit')" decimal />
         <ShareLimit v-model="params.seeding_time_limit" :label="t('rss.seedingLimit')" :unit="t('rss.minutes')" />
         <ShareLimit v-model="params.inactive_seeding_time_limit" :label="t('rss.inactiveLimit')" :unit="t('rss.minutes')" />

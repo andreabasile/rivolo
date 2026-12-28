@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { setAlternativeLimits, toggleSession } from '@/lib/session'
 import { computed, ref } from 'vue'
 import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-vue-next'
 import { appPrefs } from '@/lib/app-prefs'
@@ -11,7 +12,7 @@ import SpeedChart from '@/ui/SpeedChart.vue'
 import Toggle from '@/ui/Toggle.vue'
 import Facts from './Facts.vue'
 import LimitsSheet from './LimitsSheet.vue'
-import { globalRatio, setAlternativeLimits, toggleSession } from './session'
+import { globalRatio } from './session'
 
 const server = store.server
 const editing = ref(false)

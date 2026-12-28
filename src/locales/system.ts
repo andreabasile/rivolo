@@ -165,7 +165,7 @@ export default defineMessages(
     translators: 'translators',
     licence: 'Licence',
     licenceText: 'qBittorrent is free software, released under the',
-    uiLicence: 'This interface, rivolo, is an independent project released under the MIT licence.',
+    uiLicence: 'This interface, Rivolo, is an independent project released under the MIT licence.',
     dbip: 'Countries of peers come from the free IP to Country Lite database by DB-IP, licensed under Creative Commons Attribution 4.0:',
 
     theme: 'Theme',
@@ -251,8 +251,8 @@ export default defineMessages(
     about: 'Informazioni',
     shortcuts: 'Scorciatoie da tastiera',
 
-    magnet: 'Apri qui i collegamenti magnet',
-    magnetHint: 'I collegamenti magnet di qualsiasi sito si apriranno in questa pagina',
+    magnet: 'Apri qui i link magnet',
+    magnetHint: 'I link magnet di qualsiasi sito si apriranno in questa pagina',
     magnetInsecure: 'I browser lo permettono solo via HTTPS o su localhost',
     magnetUnsupported: 'Questo browser non lo supporta',
     magnetAsked: 'Ora conferma nel browser, se lo chiede',
@@ -361,7 +361,7 @@ export default defineMessages(
     cookieDeleted: 'Cookie eliminato',
     deleteThisCookie: 'Elimina questo cookie',
     deleteCookie: 'Eliminare il cookie?',
-    deleteCookieText: '«{name}» di {domain} non sarà più inviato.',
+    deleteCookieText: '“{name}” di {domain} non sarà più inviato.',
 
     aboutText: 'Un client BitTorrent avanzato scritto in C++, basato su Qt e libtorrent-rasterbar.',
     process: 'Processo',
@@ -370,7 +370,7 @@ export default defineMessages(
     platform: 'Piattaforma',
     libraries: 'Librerie',
     interface: 'Interfaccia',
-    links: 'Collegamenti',
+    links: 'Link',
     documentation: 'Documentazione',
     website: 'Sito web',
     forum: 'Forum',
@@ -384,7 +384,7 @@ export default defineMessages(
     translators: 'traduttori',
     licence: 'Licenza',
     licenceText: 'qBittorrent è software libero, distribuito con licenza',
-    uiLicence: 'Questa interfaccia, rivolo, è un progetto indipendente distribuito con licenza MIT.',
+    uiLicence: 'Questa interfaccia, Rivolo, è un progetto indipendente distribuito con licenza MIT.',
     dbip: 'I paesi dei peer vengono dal database gratuito IP to Country Lite di DB-IP, con licenza Creative Commons Attribuzione 4.0:',
 
     theme: 'Tema',

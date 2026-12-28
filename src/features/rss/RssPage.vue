@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isDesktop } from '@/lib/media'
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { CopyPlus, Download, Ellipsis, Eraser, FilePlus2, FolderPlus, ListChecks, Newspaper, Pencil, Plus, RefreshCw, Rss, Trash2, Upload } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
@@ -27,17 +28,12 @@ const router = useRouter()
 const view = computed(() => parseView(route.params.pathMatch as string | string[] | undefined))
 const inRules = computed(() => view.value.kind === 'rules' || view.value.kind === 'rule')
 
-const media = matchMedia('(min-width: 1024px)')
-const desktop = ref(media.matches)
-const onMedia = () => { desktop.value = media.matches }
 
 const fetchRules = () => loadRules().catch(() => {})
 onMounted(() => {
-  media.addEventListener('change', onMedia)
   start()
 })
 onUnmounted(() => {
-  media.removeEventListener('change', onMedia)
   stop()
 })
 watch(inRules, (yes) => yes && void fetchRules(), { immediate: true })
@@ -108,7 +104,7 @@ function onFile(e: Event) {
 }
 
 // Phones show one level at a time.
-const level = computed(() => (desktop.value || view.value.kind === 'home' || view.value.kind === 'rules' ? 'top'
+const level = computed(() => (isDesktop.value || view.value.kind === 'home' || view.value.kind === 'rules' ? 'top'
   : view.value.kind === 'rule' ? 'rule' : articleKey.value ? 'article' : 'source'))
 </script>
 
@@ -136,7 +132,7 @@ const level = computed(() => (desktop.value || view.value.kind === 'home' || vie
         <Empty v-else-if="!Object.keys(rules).length" :icon="ListChecks" :title="t('rss.noRules')" :text="t('rss.noRulesText')">
           <button type="button" class="btn primary" @click="open(newRule())">{{ t('rss.newRule') }}</button>
         </Empty>
-        <RuleList v-else-if="!desktop" />
+        <RuleList v-else-if="!isDesktop" />
         <div v-else class="panes rules">
           <div class="pane side"><RuleList :current="ruleName" /></div>
           <template v-if="rule">
@@ -159,7 +155,7 @@ const level = computed(() => (desktop.value || view.value.kind === 'home' || vie
         <Empty v-else-if="!nodes.length" :icon="Rss" :title="t('rss.noFeeds')" :text="t('rss.noFeedsText')">
           <button type="button" class="btn primary" @click="adding = 'feed'">{{ t('rss.addFeed') }}</button>
         </Empty>
-        <div v-else-if="!desktop" class="tree"><FeedTree /></div>
+        <div v-else-if="!isDesktop" class="tree"><FeedTree /></div>
         <div v-else class="panes">
           <div class="pane side"><FeedTree :current="source === null ? '' : source?.path" /></div>
           <div class="pane">

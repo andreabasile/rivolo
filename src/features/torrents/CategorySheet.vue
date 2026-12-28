@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isValidCategory, parentCategory } from '@/lib/labels'
 import { computed, reactive, ref } from 'vue'
 import { post } from '@/lib/api'
 import { appPrefs } from '@/lib/app-prefs'
@@ -9,7 +10,7 @@ import { refresh, store } from '@/lib/sync'
 import Field from '@/ui/Field.vue'
 import PathInput from '@/ui/PathInput.vue'
 import Sheet from '@/ui/Sheet.vue'
-import { DEFAULT, isValidCategory, limitActions, limitKeys, modes, parentCategory, resolveLimits, UNLIMITED } from './category'
+import { DEFAULT, limitActions, limitKeys, modes, resolveLimits, UNLIMITED } from './category'
 
 const props = defineProps<{ name: string; edit: boolean }>()
 const emit = defineEmits<{ close: [] }>()

@@ -23,11 +23,6 @@ export async function stopAll() {
   if (await ask({ title: t('torrents.stopAllAsk'), text: t('torrents.stopAllText'), confirm: t('torrents.stopAll') }))
     await run(() => post('torrents/stop', { hashes: 'all' }), t('torrents.allStopped'))
 }
-export const pauseSession = () => run(() => post('transfer/pauseSession'))
-export const resumeSession = () => run(() => post('transfer/resumeSession'), t('torrents.sessionResumed'))
-export const setAltSpeed = (on: boolean) =>
-  run(() => post('transfer/setSpeedLimitsMode', { mode: on ? 1 : 0 }), t(on ? 'torrents.altOn' : 'torrents.altOff'))
-
 export async function removeCategories(names: string[], text: string) {
   const title = names.length === 1 ? t('torrents.removeCategoryTitle', { name: names[0]! }) : t('torrents.removeUnusedCategories')
   if (!(await ask({ title, text, confirm: t('common.remove'), danger: true }))) return

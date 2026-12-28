@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="K extends string">
 import { ArrowDown, ArrowUp } from 'lucide-vue-next'
 import { t } from '@/lib/i18n'
-import { isDesktop } from './media'
+import { isDesktop } from '@/lib/media'
 
 /** Sort control: clickable column heads on desktop, a select on phones. The grid comes from --cols. */
 const { columns } = defineProps<{ columns: { id: K; label: string; end?: boolean; wide?: boolean; noSort?: boolean }[]; indent?: boolean }>()

@@ -1,6 +1,7 @@
+import { isValidCategory } from '@/lib/labels'
 import { expect, it } from 'vitest'
 import type { Category } from '@/lib/types'
-import { isValidCategory, resolveLimits } from './category'
+import { resolveLimits } from './category'
 
 it('accepts the names qBittorrent accepts', () => {
   for (const name of ['a', 'a/b', 'a b/c-d', 'è']) expect(isValidCategory(name)).toBe(true)

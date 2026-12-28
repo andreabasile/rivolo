@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { isDesktop } from '@/lib/media'
+import { computed, ref } from 'vue'
 import { ArrowDownUp, CheckCheck, Columns3, Ellipsis, ListChecks, Pause, Play, Plus, Search, SlidersHorizontal, Square, SquareDashed, X } from 'lucide-vue-next'
 import { openAdd } from '@/features/add'
 import { t } from '@/lib/i18n'
@@ -15,18 +16,14 @@ import { columnLabel } from './columns'
 import ColumnsSheet from './ColumnsSheet.vue'
 import FilterPanel from './FilterPanel.vue'
 import { badPattern, clearFilters, clearSelection, counts, filters, invertSelection, isFiltered, selectAll, selected, selecting, visible } from './list'
-import { pauseSession, resumeSession, startAll, stopAll } from './mutations'
+import { toggleSession } from '@/lib/session'
+import { startAll, stopAll } from './mutations'
 import SearchBar from './SearchBar.vue'
 import SortSheet from './SortSheet.vue'
 import Speeds from './Speeds.vue'
 import TorrentList from './TorrentList.vue'
 import TorrentTable from './TorrentTable.vue'
 
-const query = matchMedia('(min-width: 1024px)')
-const wide = ref(query.matches)
-const onChange = () => (wide.value = query.matches)
-onMounted(() => query.addEventListener('change', onChange))
-onBeforeUnmount(() => query.removeEventListener('change', onChange))
 
 const sheet = ref<'' | 'menu' | 'filters' | 'sort' | 'columns'>('')
 const searching = ref(!!filters.text)
@@ -43,14 +40,14 @@ const quick = computed(() => (['all', 'errored', ...statusFilters.filter((f) => 
   f === filters.status || f === 'all' || (['errored', 'downloading', 'seeding', 'active', 'stopped'].includes(f) && counts.value.status[f])))
 /** Filters the quick row cannot show. */
 const deeper = computed(() => [filters.category, filters.tag, filters.tracker].filter((f) => f !== null).length)
-const showBulk = computed(() => (wide.value ? selected.value.length > 0 : selecting.value))
-const title = computed(() => (selecting.value && !wide.value ? t('torrents.selected', { n: selected.value.length }) : t('common.torrents')))
+const showBulk = computed(() => (isDesktop.value ? selected.value.length > 0 : selecting.value))
+const title = computed(() => (selecting.value && !isDesktop.value ? t('torrents.selected', { n: selected.value.length }) : t('common.torrents')))
 </script>
 
 <template>
   <Page :title flush>
     <template #actions>
-      <template v-if="wide">
+      <template v-if="isDesktop">
         <Speeds />
         <SearchBar class="desk-search" />
         <button type="button" class="icon-btn" :aria-label="t('torrents.columns')" :title="t('torrents.columns')" @click="sheet = 'columns'"><Columns3 /></button>
@@ -65,10 +62,10 @@ const title = computed(() => (selecting.value && !wide.value ? t('torrents.selec
         <button type="button" class="icon-btn" :aria-label="t('torrents.searchBy')" :aria-pressed="searching" @click="searching ? closeSearch() : (searching = true)"><Search /></button>
         <button type="button" class="icon-btn" :aria-label="t('common.more')" @click="sheet = 'menu'"><Ellipsis /></button>
       </template>
-      <button v-if="wide || !selecting" type="button" class="icon-btn" :aria-label="t('torrents.addTorrent')" :title="t('torrents.addTorrent')" @click="openAdd()"><Plus /></button>
+      <button v-if="isDesktop || !selecting" type="button" class="icon-btn" :aria-label="t('torrents.addTorrent')" :title="t('torrents.addTorrent')" @click="openAdd()"><Plus /></button>
     </template>
 
-    <template v-if="!wide" #sub>
+    <template v-if="!isDesktop" #sub>
       <SearchBar v-if="searching" autofocus class="phone-search" />
       <div class="row tools">
         <button type="button" class="icon-btn" :aria-label="deeper ? t('torrents.filtersActive', { n: deeper }) : t('torrents.filters')" :aria-pressed="deeper > 0" @click="sheet = 'filters'"><SlidersHorizontal /></button>
@@ -81,14 +78,14 @@ const title = computed(() => (selecting.value && !wide.value ? t('torrents.selec
       </div>
     </template>
 
-    <div :class="{ desk: wide }">
-      <aside v-if="wide" :aria-label="t('torrents.filters')"><FilterPanel /></aside>
+    <div :class="{ desk: isDesktop }">
+      <aside v-if="isDesktop" :aria-label="t('torrents.filters')"><FilterPanel /></aside>
       <div class="body">
         <div v-if="store.server.session_state" class="row paused" role="status">
           <span class="grow">{{ t('torrents.sessionPaused') }}</span>
-          <button type="button" class="btn ghost" @click="resumeSession">{{ t('torrents.resume') }}</button>
+          <button type="button" class="btn ghost" @click="toggleSession">{{ t('torrents.resume') }}</button>
         </div>
-        <Speeds v-if="!wide" class="summary" />
+        <Speeds v-if="!isDesktop" class="summary" />
         <div v-else class="row count">
           <template v-if="showBulk">
             <span class="num">{{ t('torrents.selected', { n: selected.length }) }}</span>
@@ -110,21 +107,21 @@ const title = computed(() => (selecting.value && !wide.value ? t('torrents.selec
         <Empty v-else-if="!visible.length" :title="t('torrents.noMatch')" :text="t(badPattern ? 'torrents.badPattern' : 'torrents.noMatchText')">
           <button type="button" class="btn" @click="clearFilters">{{ t('torrents.clearFilters') }}</button>
         </Empty>
-        <TorrentTable v-else-if="wide" />
+        <TorrentTable v-else-if="isDesktop" />
         <TorrentList v-else />
       </div>
     </div>
 
-    <div v-if="!wide && showBulk" class="bar"><BulkActions /></div>
+    <div v-if="!isDesktop && showBulk" class="bar"><BulkActions /></div>
 
     <Sheet v-if="sheet === 'menu'" :title="t('common.torrents')" @close="sheet = ''">
-      <MenuItem v-if="!wide" :icon="ListChecks" :label="t('torrents.selectTorrents')" @click="menu(() => (selecting = true))" />
+      <MenuItem v-if="!isDesktop" :icon="ListChecks" :label="t('torrents.selectTorrents')" @click="menu(() => (selecting = true))" />
       <MenuItem :icon="Play" :label="t('torrents.startAll')" @click="menu(startAll)" />
       <MenuItem :icon="Square" :label="t('torrents.stopAll')" @click="menu(stopAll)" />
-      <MenuItem v-if="store.server.session_state" :icon="Play" :label="t('torrents.resumeSession')" @click="menu(resumeSession)" />
-      <MenuItem v-else :icon="Pause" :label="t('torrents.pauseSession')" :hint="t('torrents.pauseHint')" @click="menu(pauseSession)" />
+      <MenuItem v-if="store.server.session_state" :icon="Play" :label="t('torrents.resumeSession')" @click="menu(toggleSession)" />
+      <MenuItem v-else :icon="Pause" :label="t('torrents.pauseSession')" :hint="t('torrents.pauseHint')" @click="menu(toggleSession)" />
     </Sheet>
-    <Sheet v-if="sheet === 'filters' && !wide" :title="t('torrents.filters')" @close="sheet = ''">
+    <Sheet v-if="sheet === 'filters' && !isDesktop" :title="t('torrents.filters')" @close="sheet = ''">
       <FilterPanel phone />
       <template #footer>
         <button v-if="isFiltered" type="button" class="btn" @click="clearFilters">{{ t('torrents.clearFilters') }}</button>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tagsOf } from '@/lib/labels'
 import { computed, ref } from 'vue'
 import { Plus, X } from 'lucide-vue-next'
 import { post } from '@/lib/api'
@@ -9,7 +10,7 @@ import { store } from '@/lib/sync'
 import type { Torrent } from '@/lib/types'
 import MenuItem from '@/ui/MenuItem.vue'
 import { act } from './index'
-import { joinHashes, tagsOf, typedLabel } from './selection'
+import { joinHashes, typedLabel } from './selection'
 
 /** Pick or create: one category, or any number of tags. */
 const { kind, torrents } = defineProps<{ kind: 'category' | 'tags'; torrents: Torrent[] }>()

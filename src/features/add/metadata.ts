@@ -1,3 +1,4 @@
+import { sleep } from '@/lib/sleep'
 import { post } from '@/lib/api'
 
 export interface Metadata {
@@ -15,7 +16,6 @@ export async function parseFile(file: File): Promise<Metadata> {
   return (await post<Metadata[]>('torrents/parseMetadata', body))[0]!
 }
 
-export const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /**
  * Asks qBittorrent to look at a link until `ready`, or null after about 20 seconds.
@@ -25,7 +25,7 @@ export async function resolveSource(source: string, downloader: string | undefin
   for (const pause of [500, 1000, 2000, 3000, 4000, 5000, 5000]) {
     const metadata = await post<Metadata>('torrents/fetchMetadata', { source, downloader })
     if (ready(metadata)) return metadata
-    await wait(pause)
+    await sleep(pause)
   }
   return null
 }

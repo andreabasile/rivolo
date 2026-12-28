@@ -1,3 +1,4 @@
+import { sleep } from '@/lib/sleep'
 import { get } from '@/lib/api'
 
 export interface LogEntry { id: number; message: string; /** 1 normal, 2 info, 4 warning, 8 critical */ type: number }
@@ -16,7 +17,6 @@ export async function logMark() {
   return latest
 }
 
-export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 /** Runs `check` every second until it returns something, at most `seconds` times. */
 export async function poll<T>(seconds: number, check: () => Promise<T | undefined>): Promise<T | undefined> {

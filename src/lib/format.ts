@@ -58,3 +58,6 @@ export function date(unix: number): string {
 }
 
 export const ratio = (r: number) => (r < 0 ? '∞' : number(r, 2))
+
+/** Highest speed limit qBittorrent stores: a signed 32-bit number of bytes. */
+export const MAX_KIB = 2097151
