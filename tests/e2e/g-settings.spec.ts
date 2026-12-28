@@ -8,7 +8,12 @@ const section = async (page: Page, id: string) => {
 }
 const entry = (page: Page, key: string) => page.locator(`#set-${key}`)
 const save = (page: Page) => button(page, 'Save').click()
-const saved = (page: Page) => expect(page.getByText('Settings saved')).toBeVisible()
+/** Closes the message too, so the next save waits for its own. */
+const saved = async (page: Page) => {
+  const message = page.locator('.toast', { hasText: 'Settings saved' })
+  await message.getByRole('button', { name: 'Close' }).click()
+  await expect(message).toHaveCount(0)
+}
 
 test('saves a switch, numbers with units, text and a schedule', async ({ page }) => {
   await section(page, 'speed')
