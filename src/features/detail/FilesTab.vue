@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { ChevronDown, ChevronRight, Copy, Download, Ellipsis, File, Folder, Link, ListChecks, Pencil, TextCursorInput } from 'lucide-vue-next'
 import { downloadUrl, get, post } from '@/lib/api'
 import { ask, attempt, copy, toast } from '@/lib/feedback'
@@ -38,11 +38,14 @@ const { loaded, failed, reload } = usePoll(async () => {
 
 const tree = computed(() => buildTree(files.value))
 const compare = computed(() => compareNodes(sort.value.key, sort.value.desc))
-/** A filter shows a flat list of files with their folder, so that no row stands for hidden files. */
-const filtering = computed(() => !!filter.value.trim())
-const rows = computed(() => filtering.value
-  ? files.value.filter((f) => matchesFilter(f.name, filter.value.trim())).map((f) => fileNode(f, 0)).sort(compare.value)
-  : flatten(tree.value, expanded.value ?? new Set(), compare.value))
+const query = computed(() => filter.value.trim())
+/** Only matching files and their folders, so totals and priorities of a folder never touch hidden files. */
+const shown = computed(() => (query.value ? buildTree(files.value.filter((f) => matchesFilter(f.name, query.value))) : tree.value))
+/** Folders closed by hand while filtering; everything else is open. */
+const closed = reactive(new Set<string>())
+watch(query, () => closed.clear())
+const isOpen = (path: string) => (query.value ? !closed.has(path) : !!expanded.value?.has(path))
+const rows = computed(() => flatten(shown.value, isOpen, compare.value))
 
 const priorities = [
   { value: 0, label: 'detail.priority0' }, { value: 1, label: 'detail.priority1' },
@@ -62,11 +65,14 @@ const availability = (n: number) => (n < 0 ? '–' : percent(n))
 function open(node: FileNode) {
   if (selecting.value) toggle(node.files)
   else if (!node.isFolder) targets.value = [node]
-  else if (!expanded.value!.delete(node.path)) expanded.value!.add(node.path)
+  else {
+    const set = query.value ? closed : expanded.value!
+    if (!set.delete(node.path)) set.add(node.path)
+  }
 }
 const isChecked = (node: FileNode) => node.files.every((i) => selected.has(i))
 const isPartial = (node: FileNode) => node.isFolder && !isChecked(node) && node.files.some((i) => selected.has(i))
-const selectAll = () => toggle(rows.value.flatMap((node) => (node.isFolder ? [] : node.files)).concat(filtering.value ? [] : tree.value.files))
+const selectAll = () => toggle(shown.value.files)
 const selectedNodes = () => files.value.filter((f) => selected.has(f.index)).map((f) => fileNode(f, 0))
 
 const targetFiles = computed(() => [...new Set(targets.value?.flatMap((node) => node.files))])
@@ -88,8 +94,15 @@ async function setPriority(ids: number[], priority: number) {
   if (await attempt(() => post('torrents/filePrio', { hash: torrent.hash, id: ids.join('|'), priority }))) done()
   await Promise.all([reload(), refresh()])
 }
-/** qBittorrent answers before the rename reaches the file list. */
-const settle = () => new Promise((resolve) => setTimeout(resolve, 400)).then(reload)
+/** qBittorrent answers before the rename reaches the file list, so waits (briefly) for the old path to go. */
+async function settle(oldPath: string) {
+  for (let i = 0; i < 10; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    await reload()
+    if (!files.value.some((f) => f.name === oldPath || f.name.startsWith(`${oldPath}/`))) break
+  }
+  if (![...expanded.value!].some((path) => files.value.some((f) => f.name.startsWith(`${path}/`)))) expanded.value = reactive(initiallyExpanded(tree.value))
+}
 
 async function rename(node: FileNode) {
   targets.value = null
@@ -104,7 +117,7 @@ async function rename(node: FileNode) {
   if (!(await attempt(() => (node.isFolder ? post('torrents/renameFolder', params) : post('torrents/renameFile', params)), t('detail.renamed')))) return
   if (wasOpen) expanded.value!.add(params.newPath)
   done()
-  await settle()
+  await settle(node.path)
 }
 const links = () => targets.value!.map((node) => downloadUrl('torrents/downloadFile', { hash: torrent.hash, file: node.files[0] }))
 /** The browser streams the file itself: it can be larger than memory. */
@@ -135,10 +148,10 @@ function startBulkRename(ids: number[]) {
   renaming.value = ids
   targets.value = null
 }
-async function onRenamed() {
+async function onRenamed(oldPath: string) {
   renaming.value = null
   stop()
-  await settle()
+  await settle(oldPath)
 }
 </script>
 
@@ -148,7 +161,7 @@ async function onRenamed() {
   <div v-else class="files" :class="{ selecting }">
     <div class="row tools">
       <input v-model="filter" type="search" class="input grow" :placeholder="t('detail.filterFiles')" :aria-label="t('detail.filterFiles')" autocapitalize="off" spellcheck="false">
-      <button type="button" class="icon-btn" :aria-label="t('detail.bulkRename')" :title="t('detail.bulkRename')" @click="startBulkRename(tree.files)"><TextCursorInput /></button>
+      <button type="button" class="icon-btn" :aria-label="t('detail.bulkRename')" :title="t('detail.bulkRename')" @click="startBulkRename(shown.files)"><TextCursorInput /></button>
       <button type="button" class="icon-btn" :aria-label="t('detail.select')" :title="t('detail.select')" :aria-pressed="selecting" @click="selecting ? stop() : (selecting = true)"><ListChecks /></button>
     </div>
     <ListHead v-model="sort" :columns />
@@ -157,13 +170,13 @@ async function onRenamed() {
       <div class="line" :class="{ ignored: node.priority === 0 }">
         <div class="name" :style="{ paddingLeft: `${isDesktop ? node.depth * 20 : Math.min(node.depth, 4) * 24}px` }">
           <input v-if="selecting" type="checkbox" :checked="isChecked(node)" :indeterminate="isPartial(node)" :aria-label="node.name" @change="toggle(node.files)">
-          <button type="button" class="open" :aria-expanded="node.isFolder && !selecting ? !!expanded?.has(node.path) : undefined" :title="node.path" @click="open(node)">
-            <component :is="node.isFolder ? (expanded?.has(node.path) ? ChevronDown : ChevronRight) : File" class="kind" aria-hidden="true" />
+          <button type="button" class="open" :aria-expanded="node.isFolder && !selecting ? isOpen(node.path) : undefined" :title="node.path" @click="open(node)">
+            <component :is="node.isFolder ? (isOpen(node.path) ? ChevronDown : ChevronRight) : File" class="kind" aria-hidden="true" />
             <Folder v-if="node.isFolder" class="kind folder" aria-hidden="true" />
             <span class="grow">
-              <span class="title"><span v-if="filtering && isDesktop && parentPath(node.path)" class="muted">{{ parentPath(node.path) }}/</span>{{ isDesktop ? node.name : elide(node.name, 64) }}</span>
+              <span class="title">{{ isDesktop ? node.name : elide(node.name, 64) }}</span>
               <span class="meta num muted">
-                {{ bytes(node.size) }} · {{ percent(node.progress) }}<template v-if="node.priority !== 1"> · {{ priorityLabel(node.priority) }}</template><template v-if="node.progress < 1 && node.priority !== 0 && node.availability >= 0 && node.availability < 1"> · {{ t('detail.availableShare', { p: percent(node.availability) }) }}</template><template v-if="filtering && parentPath(node.path)"> · {{ parentPath(node.path) }}</template>
+                {{ bytes(node.size) }} · {{ percent(node.progress) }}<template v-if="node.priority !== 1"> · {{ priorityLabel(node.priority) }}</template><template v-if="node.progress < 1 && node.priority !== 0 && node.availability >= 0 && node.availability < 1"> · {{ t('detail.availableShare', { p: percent(node.availability) }) }}</template>
               </span>
             </span>
           </button>
@@ -197,7 +210,7 @@ async function onRenamed() {
     <MenuItem :icon="Copy" :label="t('detail.copyPath')" @click="copyPaths" />
     <MenuItem :icon="Link" :label="t('detail.copyLink')" :hint="downloadHint" :disabled="!!downloadHint" @click="copyLinks" />
   </Sheet>
-  <BulkRename v-if="renaming" :hash="torrent.hash" :tree :only="renaming" @close="renaming = null" @renamed="onRenamed" />
+  <BulkRename v-if="renaming" :hash="torrent.hash" :tree :only="renaming" :settle @close="renaming = null" @renamed="onRenamed" />
 </template>
 
 <style scoped>

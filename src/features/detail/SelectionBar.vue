@@ -1,13 +1,18 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { X } from 'lucide-vue-next'
 import { t } from '@/lib/i18n'
 /** Bar shown while selecting: count, select all, actions. */
 defineProps<{ count: number }>()
 const emit = defineEmits<{ all: []; actions: []; close: [] }>()
+const el = useTemplateRef('el')
+// Keeps toasts above the bar.
+onMounted(() => document.documentElement.style.setProperty('--toast-offset', `${el.value!.offsetHeight}px`))
+onBeforeUnmount(() => document.documentElement.style.removeProperty('--toast-offset'))
 </script>
 
 <template>
-  <div class="selection-bar row" role="toolbar" :aria-label="t('detail.selection')">
+  <div ref="el" class="selection-bar row" role="toolbar" :aria-label="t('detail.selection')">
     <button type="button" class="icon-btn" :aria-label="t('detail.stopSelecting')" @click="emit('close')"><X /></button>
     <span class="grow num">{{ t('detail.selected', { n: count }) }}</span>
     <button type="button" class="btn ghost" @click="emit('all')">{{ t('common.all') }}</button>
@@ -20,9 +25,4 @@ const emit = defineEmits<{ all: []; actions: []; close: [] }>()
 @media (min-width: 1024px) {
   .selection-bar { left: 76px; bottom: 0; padding: var(--s2) var(--s5) var(--s2) var(--s4); }
 }
-</style>
-
-<style>
-/* Toasts would otherwise cover the bar's buttons. */
-body:has(.selection-bar) .toasts { margin-bottom: 64px; }
 </style>

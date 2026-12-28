@@ -83,11 +83,17 @@ async function onCheck(e: MouseEvent, hash: string) {
   await nextTick()
   ;(e.target as HTMLInputElement).checked = isSelected(hash)
 }
+let toggled = { hash: '', state: '', at: 0 }
 function onDouble(e: MouseEvent, x: Torrent) {
   if ((e.target as HTMLElement).closest('button, input, a')) return
   const action = matchesStatus(x, 'completed') ? ui.dblclickCompleted : ui.dblclickDownloading
   if (action === 'details') void router.push(`/torrent/${x.hash}`)
-  else if (action === 'toggle') void (isStopped(x.state) ? startTorrents : stopTorrents)([x.hash])
+  else if (action === 'toggle') {
+    // The server reports the new state up to two seconds late; until then a repeat would send the same command again.
+    if (toggled.hash === x.hash && toggled.state === x.state && Date.now() - toggled.at < 3000) return
+    toggled = { hash: x.hash, state: x.state, at: Date.now() }
+    void (isStopped(x.state) ? startTorrents : stopTorrents)([x.hash])
+  }
 }
 const allChecked = computed(() => selected.value.length === visible.value.length)
 </script>

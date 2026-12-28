@@ -91,4 +91,7 @@ export function planRenames(root: FileNode, renames: Rename[]): { requests: Rena
   return { requests, conflicts }
 }
 
-export const allNodes = (root: FileNode) => flatten(root, null)
+/** Identifies a node across renames, which change its path. */
+export const nodeKey = (node: FileNode) => `${node.depth}/${node.files.reduce((a, b) => Math.min(a, b))}`
+
+export const allNodes = (root: FileNode) => flatten(root)

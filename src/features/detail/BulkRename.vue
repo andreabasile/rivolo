@@ -7,12 +7,12 @@ import Field from '@/ui/Field.vue'
 import Sheet from '@/ui/Sheet.vue'
 import Toggle from '@/ui/Toggle.vue'
 import VirtualList from './VirtualList.vue'
-import { allNodes, planRenames, previewRenames, type Rename, type RenameOptions } from './bulk-rename'
+import { allNodes, nodeKey, planRenames, previewRenames, type Rename, type RenameOptions, type RenameRequest } from './bulk-rename'
 import type { FileNode } from './file-tree'
 
 /** `only` limits the scope to these file indexes and the folders they fill completely. */
-const { hash, tree, only } = defineProps<{ hash: string; tree: FileNode; only: number[] }>()
-const emit = defineEmits<{ close: []; renamed: [] }>()
+const { hash, tree, only, settle } = defineProps<{ hash: string; tree: FileNode; only: number[]; settle: (oldPath: string) => Promise<void> }>()
+const emit = defineEmits<{ close: []; renamed: [oldPath: string] }>()
 
 const KEY = 'qbit-minimal-rename'
 const defaults: RenameOptions = { search: '', replace: '', regex: false, matchAll: false, caseSensitive: false, part: 'both', files: true, folders: false, start: 0 }
@@ -22,9 +22,11 @@ const saved = () => {
 const options = reactive<RenameOptions>({ ...defaults, ...saved() })
 watch(options, ({ search: _s, replace: _r, ...rest }) => localStorage.setItem(KEY, JSON.stringify(rest)))
 
+/** Items already replaced one by one; they leave the list. */
+const finished = reactive(new Set<string>())
 const scope = computed(() => {
   const allowed = new Set(only)
-  return allNodes(tree).filter((node) => node.files.every((i) => allowed.has(i)))
+  return allNodes(tree).filter((node) => node.files.every((i) => allowed.has(i)) && !finished.has(nodeKey(node)))
 })
 const preview = computed((): { renames: Rename[]; error?: string } => {
   try {
@@ -41,26 +43,44 @@ const problem = (r: Rename) => {
 }
 const problems = computed(() => changes.value.filter(problem).length)
 
+const next = computed(() => changes.value[0])
+const nextPlan = computed(() => planRenames(tree, next.value ? [next.value] : []))
+
 const progress = ref<number | null>(null)
-async function run() {
+const send = ({ folder, oldPath, newPath }: RenameRequest) => {
+  const params = { hash, oldPath, newPath }
+  return attempt(() => (folder ? post('torrents/renameFolder', params) : post('torrents/renameFile', params)))
+}
+/** Renames the first item and moves on; the counter goes up so that the next name differs. */
+async function replaceOne() {
+  const { node } = next.value!
+  progress.value = 0
+  if (await send(nextPlan.value.requests[0]!)) {
+    finished.add(nodeKey(node))
+    options.start = (Number(options.start) || 0) + 1
+    await settle(node.path)
+  }
+  progress.value = null
+}
+async function replaceAll() {
   progress.value = 0
   let failures = 0
-  for (const { folder, oldPath, newPath } of plan.value.requests) {
-    const params = { hash, oldPath, newPath }
-    if (!(await attempt(() => (folder ? post('torrents/renameFolder', params) : post('torrents/renameFile', params))))) failures++
+  const { requests } = plan.value
+  for (const request of requests) {
+    if (!(await send(request))) failures++
     progress.value++
     // One toast per failure is enough to understand; do not flood the screen.
     if (failures === 3) break
   }
   if (!failures) toast(t('detail.renamedCount', { n: changes.value.length }))
   progress.value = null
-  emit('renamed')
+  emit('renamed', requests[0]!.oldPath)
 }
 </script>
 
 <template>
   <Sheet :title="t('detail.bulkRename')" wide @close="progress === null && emit('close')">
-    <form id="bulk-rename" class="layout" @submit.prevent="run">
+    <form id="bulk-rename" class="layout" @submit.prevent="replaceAll">
       <fieldset class="col" :disabled="progress !== null">
         <legend class="sr-only">{{ t('detail.bulkRename') }}</legend>
         <Field :label="t('detail.searchFor')" :error="preview.error">
@@ -94,16 +114,16 @@ async function run() {
         <p v-if="!changes.length" class="muted small empty">{{ t(options.search ? 'detail.noChanges' : 'detail.typeToPreview') }}</p>
         <VirtualList v-slot="{ item }" :items="changes" :row-height="60" :item-key="(r) => r.node.path">
           <div class="change">
-            <span class="muted small truncate" :title="item.node.path"><s>{{ item.node.name }}</s></span>
+            <span class="muted small truncate" :title="item.node.path"><s>{{ item.node.name }}</s><template v-if="item === next"> · {{ t('detail.next') }}</template></span>
             <span class="truncate" :title="item.name">{{ item.name || '–' }}<span v-if="problem(item)" class="small error"> · {{ problem(item) }}</span></span>
           </div>
         </VirtualList>
       </section>
     </form>
     <template #footer>
-      <button type="button" class="btn" :disabled="progress !== null" @click="emit('close')">{{ t('common.cancel') }}</button>
+      <button type="button" class="btn" :disabled="!next || !next.name.trim() || !!nextPlan.conflicts.size || progress !== null" @click="replaceOne">{{ t('detail.replaceOne') }}</button>
       <button form="bulk-rename" class="btn primary num" :disabled="!changes.length || !!problems || progress !== null">
-        {{ progress === null ? t('detail.renameCount', { n: changes.length }) : `${progress} / ${plan.requests.length}` }}
+        {{ !progress ? t('detail.replaceAll', { n: changes.length }) : `${progress} / ${plan.requests.length}` }}
       </button>
     </template>
   </Sheet>

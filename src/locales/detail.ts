@@ -16,7 +16,7 @@ export default defineMessages(
     help_error: 'qBittorrent stopped this torrent after an error. The log says why; often the disk is full or not writable.',
     help_missingFiles: 'The files are not where qBittorrent expects them. Put them back or change the location, then force a recheck.',
 
-    speed: 'Speed', ago: '{time} ago', now: 'now',
+    speed: 'Speed',
     pieces: 'Pieces', piecesHave: '{have} of {num} pieces, {size} each', pieceHave: 'Downloaded', pieceActive: 'Downloading', pieceMissing: 'Missing',
     availability: 'Availability', noPeers: 'No peers', manyPeers: '{n} peer | {n} peers', pieceHashes: 'Piece hashes',
     noPieceHashes: 'This torrent has no v1 piece hashes.', copyAll: 'Copy all',
@@ -26,7 +26,7 @@ export default defineMessages(
     downloadSpeed: 'Download speed', uploadSpeed: 'Upload speed', average: '{a} ({b} avg.)',
     downloadLimit: 'Download limit', uploadLimit: 'Upload limit', ratio: 'Share ratio',
     popularity: 'Popularity', popularityHint: 'Ratio divided by time active in months',
-    eta: 'ETA', timeActive: 'Time active', seededFor: '{a} (seeded for {b})', days: '{n} days',
+    eta: 'ETA', timeActive: 'Time active', seededFor: '{a} (seeded for {b})',
     seeds: 'Seeds', ofTotal: '{a} ({b} total)', connections: 'Connections', ofMax: '{a} ({b} max)',
     wasted: 'Wasted', reannounceIn: 'Reannounce in', lastSeen: 'Last seen complete', never: 'Never',
     totalSize: 'Total size', category: 'Category', noCategory: 'None', tags: 'Tags', private: 'Private', addedOn: 'Added on', completedOn: 'Completed on',
@@ -47,7 +47,7 @@ export default defineMessages(
     invalidRegex: 'Invalid regular expression', useRegex: 'Regular expression', matchAll: 'All occurrences', caseSensitive: 'Case sensitive',
     includeFiles: 'Include files', includeFolders: 'Include folders', applyTo: 'Apply to', partBoth: 'Name and extension', partName: 'Name', partExtension: 'Extension',
     countFrom: 'Count from', preview: 'Preview', changeCount: '{n} of {total}', noChanges: 'Nothing would change.', typeToPreview: 'Type what to search for to see the result.',
-    emptyName: 'empty name', nameTaken: 'name already used', renameCount: 'Rename {n}', renamedCount: '{n} item renamed | {n} items renamed',
+    emptyName: 'empty name', nameTaken: 'name already used', replaceOne: 'Replace', replaceAll: 'Replace all ({n})', next: 'Next', renamedCount: '{n} item renamed | {n} items renamed',
 
     tracker: 'Tracker', status: 'Status', tier: 'Tier', message: 'Message', leeches: 'Leeches', timesDownloaded: 'Completed',
     nextAnnounce: 'Next announce', minAnnounce: 'Earliest announce', endpoint: 'From {name}, protocol v{version}',
@@ -93,7 +93,7 @@ export default defineMessages(
     help_error: 'qBittorrent ha fermato il torrent per un errore. Il registro spiega il motivo; spesso il disco è pieno o non scrivibile.',
     help_missingFiles: 'I file non sono dove qBittorrent li aspetta. Rimettili al loro posto o cambia il percorso, poi forza il ricontrollo.',
 
-    speed: 'Velocità', ago: '{time} fa', now: 'ora',
+    speed: 'Velocità',
     pieces: 'Parti', piecesHave: '{have} parti su {num}, da {size}', pieceHave: 'Scaricate', pieceActive: 'In download', pieceMissing: 'Mancanti',
     availability: 'Disponibilità', noPeers: 'Nessun peer', manyPeers: '{n} peer | {n} peer', pieceHashes: 'Hash delle parti',
     noPieceHashes: 'Questo torrent non ha hash v1 delle parti.', copyAll: 'Copia tutti',
@@ -103,7 +103,7 @@ export default defineMessages(
     downloadSpeed: 'Velocità download', uploadSpeed: 'Velocità upload', average: '{a} ({b} in media)',
     downloadLimit: 'Limite download', uploadLimit: 'Limite upload', ratio: 'Rapporto di condivisione',
     popularity: 'Popolarità', popularityHint: 'Rapporto diviso per i mesi di attività',
-    eta: 'Tempo stimato', timeActive: 'Durata attività', seededFor: '{a} (condiviso per {b})', days: '{n} giorni',
+    eta: 'Tempo stimato', timeActive: 'Durata attività', seededFor: '{a} (condiviso per {b})',
     seeds: 'Seed', ofTotal: '{a} ({b} in totale)', connections: 'Connessioni', ofMax: '{a} (max {b})',
     wasted: 'Sprecati', reannounceIn: 'Riannuncio tra', lastSeen: 'Visto completo l\'ultima volta', never: 'Mai',
     totalSize: 'Dimensione totale', category: 'Categoria', noCategory: 'Nessuna', tags: 'Tag', private: 'Privato', addedOn: 'Aggiunto il', completedOn: 'Completato il',
@@ -124,7 +124,7 @@ export default defineMessages(
     invalidRegex: 'Espressione regolare non valida', useRegex: 'Espressione regolare', matchAll: 'Tutte le occorrenze', caseSensitive: 'Distingui maiuscole e minuscole',
     includeFiles: 'Includi file', includeFolders: 'Includi cartelle', applyTo: 'Applica a', partBoth: 'Nome ed estensione', partName: 'Nome', partExtension: 'Estensione',
     countFrom: 'Conta da', preview: 'Anteprima', changeCount: '{n} di {total}', noChanges: 'Non cambierebbe nulla.', typeToPreview: 'Scrivi cosa cercare per vedere il risultato.',
-    emptyName: 'nome vuoto', nameTaken: 'nome già usato', renameCount: 'Rinomina {n}', renamedCount: '{n} elemento rinominato | {n} elementi rinominati',
+    emptyName: 'nome vuoto', nameTaken: 'nome già usato', replaceOne: 'Sostituisci', replaceAll: 'Sostituisci tutto ({n})', next: 'Prossimo', renamedCount: '{n} elemento rinominato | {n} elementi rinominati',
 
     tracker: 'Tracker', status: 'Stato', tier: 'Livello', message: 'Messaggio', leeches: 'Leech', timesDownloaded: 'Completati',
     nextAnnounce: 'Prossimo annuncio', minAnnounce: 'Primo annuncio possibile', endpoint: 'Da {name}, protocollo v{version}',

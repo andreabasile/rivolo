@@ -4,13 +4,14 @@ import { ArrowDown, ArrowUp, Pause, Play } from 'lucide-vue-next'
 import { appPrefs } from '@/lib/app-prefs'
 import { bytes, number, speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
+import { history } from '@/lib/speed-history'
 import { store } from '@/lib/sync'
 import Page from '@/ui/Page.vue'
+import SpeedChart from '@/ui/SpeedChart.vue'
 import Toggle from '@/ui/Toggle.vue'
 import Facts from './Facts.vue'
 import LimitsSheet from './LimitsSheet.vue'
 import { globalRatio, setAlternativeLimits, toggleSession } from './session'
-import SpeedChart from './SpeedChart.vue'
 
 const server = store.server
 const editing = ref(false)
@@ -38,7 +39,7 @@ const addresses = computed(() => [server.last_external_address_v4, server.last_e
           <span class="muted small num">{{ limit(d.limit) }}</span>
         </div>
       </div>
-      <SpeedChart />
+      <SpeedChart :samples="history" />
       <div class="controls">
         <Toggle v-model="alternative" :label="t('system.altLimits')" :hint="t(appPrefs.scheduler_enabled ? 'system.altScheduled' : 'system.altHint')" />
         <div class="row buttons">

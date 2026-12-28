@@ -78,13 +78,13 @@ export function buildTree(files: TorrentFile[]): FileNode {
   return root
 }
 
-/** Depth-first list of the nodes to show; `expanded` null means everything. */
-export function flatten(root: FileNode, expanded: Set<string> | null, compare = compareNodes('name', false)): FileNode[] {
+/** Depth-first list of the nodes to show. */
+export function flatten(root: FileNode, isOpen: (path: string) => boolean = () => true, compare = compareNodes('name', false)): FileNode[] {
   const out: FileNode[] = []
   const visit = (node: FileNode) => {
     for (const child of [...node.children].sort(compare)) {
       out.push(child)
-      if (child.isFolder && (!expanded || expanded.has(child.path))) visit(child)
+      if (child.isFolder && isOpen(child.path)) visit(child)
     }
   }
   visit(root)

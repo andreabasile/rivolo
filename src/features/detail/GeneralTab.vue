@@ -1,18 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { get } from '@/lib/api'
-import { bytes, date, duration, number, percent, ratio, speed } from '@/lib/format'
+import { bytes, date, duration, elapsed, number, percent, ratio, speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { isChecking, isErrored, isStopped } from '@/lib/torrent-state'
+import type { Sample } from '@/lib/speed-history'
 import type { Torrent } from '@/lib/types'
+import SpeedChart from '@/ui/SpeedChart.vue'
 import FactList, { type Fact } from './FactList.vue'
 import LoadState from './LoadState.vue'
 import PieceHashes from './PieceHashes.vue'
 import PieceMap from './PieceMap.vue'
-import SpeedChart from './SpeedChart.vue'
 import { isDesktop } from './media'
 import { usePoll } from './poll'
-import type { Sample } from './speed-history'
 
 interface Properties {
   hash: string; name: string; infohash_v1: string; infohash_v2: string
@@ -50,8 +50,6 @@ const { failed } = usePoll(async () => {
 const maxAvailability = computed(() => availability.value.reduce((a, b) => Math.max(a, b), 0))
 const showChart = computed(() => (!stopped.value && !torrent.state.startsWith('queued') && !isErrored(torrent.state)) || samples.some((s) => s.down || s.up))
 
-/** duration() reads 100 days as "unknown", which is wrong for elapsed time. */
-const elapsed = (s: number) => (s < 8640000 ? duration(s) : t('detail.days', { n: number(Math.floor(s / 86400)) }))
 const limit = (n: number) => (n > 0 ? speed(n) : t('common.unlimited'))
 const average = (n: number) => (n < 0 ? '–' : speed(n))
 const total = (n: number) => (n < 0 ? '–' : number(n))

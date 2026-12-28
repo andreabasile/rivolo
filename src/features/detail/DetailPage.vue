@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Ellipsis, Play, Square, Unplug } from 'lucide-vue-n
 import { openActions, startTorrents, stopTorrents } from '@/features/actions'
 import { duration, percent, speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
+import { useTorrentSpeeds } from '@/lib/speed-history'
 import { store } from '@/lib/sync'
 import { isErrored, isStopped, tone } from '@/lib/torrent-state'
 import Empty from '@/ui/Empty.vue'
@@ -16,12 +17,11 @@ import GeneralTab from './GeneralTab.vue'
 import PeersTab from './PeersTab.vue'
 import TrackersTab from './TrackersTab.vue'
 import WebSeedsTab from './WebSeedsTab.vue'
-import { useSpeedHistory } from './speed-history'
 
 const { hash, tab = '' } = defineProps<{ hash: string; tab?: string }>()
 const router = useRouter()
 const torrent = computed(() => store.torrents[hash])
-const samples = useSpeedHistory(() => hash)
+const samples = useTorrentSpeeds(() => hash)
 
 const views: Record<string, Component> = { general: GeneralTab, files: FilesTab, trackers: TrackersTab, peers: PeersTab, webseeds: WebSeedsTab }
 const tabs = computed(() => [

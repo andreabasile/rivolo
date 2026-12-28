@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { allNodes, planRenames, previewRenames, type RenameOptions } from './bulk-rename'
+import { allNodes, nodeKey, planRenames, previewRenames, type RenameOptions } from './bulk-rename'
 import { buildTree } from './file-tree'
 
 const tree = (...names: string[]) =>
@@ -40,4 +40,10 @@ it('reports names that would collide', () => {
   const root = tree('d/a1.txt', 'd/a2.txt', 'd/b.txt')
   const { conflicts } = planRenames(root, previewRenames(allNodes(root), options({ regex: true, search: 'a\\d', replace: 'b' })))
   expect([...conflicts].sort()).toEqual(['d/a1.txt', 'd/a2.txt', 'd/b.txt'])
+})
+
+it('recognises nodes after a rename', () => {
+  const keys = (root: ReturnType<typeof tree>) => allNodes(root).map(nodeKey)
+  expect(keys(tree('a/x/1', 'a/2'))).toEqual(keys(tree('b/x/1', 'b/2')))
+  expect(new Set(keys(tree('a/x/1', 'a/2'))).size).toBe(4)
 })
