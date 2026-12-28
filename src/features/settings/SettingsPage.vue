@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 import { ChevronRight, Search, SearchX, Unplug, X } from 'lucide-vue-next'
 import { get } from '@/lib/api'
@@ -8,6 +8,7 @@ import { ask, toast } from '@/lib/feedback'
 import { t } from '@/lib/i18n'
 import Empty from '@/ui/Empty.vue'
 import Page from '@/ui/Page.vue'
+import SaveBar from '@/ui/SaveBar.vue'
 import Sheet from '@/ui/Sheet.vue'
 import SettingRow from './SettingRow.vue'
 import { blockedBy, discard, draft, isAvailable, matches, problems, read, risks } from './draft'
@@ -68,14 +69,6 @@ const count = computed(() => entries.filter((entry) => entry.key in draft || (en
 const dirty = computed(() => Object.keys(draft).length > 0)
 const wrong = computed(() => problems(entries.filter(available), draft, read, byKey))
 const failure = ref('')
-const bar = useTemplateRef('bar')
-/** Lifts toasts above the save bar. */
-watch([bar, () => failure.value], ([el]) => {
-  const root = document.documentElement.style
-  if (el) root.setProperty('--toast-offset', `${el.offsetHeight}px`)
-  else root.removeProperty('--toast-offset')
-}, { flush: 'post' })
-onBeforeUnmount(() => document.documentElement.style.removeProperty('--toast-offset'))
 const saving = ref(false)
 watch(draft, () => (failure.value = ''))
 const outcome = ref<Extract<Outcome, { kind: 'adjusted' | 'moved' | 'locked' }> | null>(null)
@@ -174,15 +167,9 @@ onBeforeRouteLeave(async () => {
       </div>
     </div>
 
-    <div v-if="dirty" ref="bar" class="bar">
-      <p v-if="failure" class="failure small break" role="alert">{{ failure }}</p>
-      <div class="row">
-        <button v-if="wrong.length" type="button" class="status grow failure" @click="reveal(wrong[0]!.key)">{{ t('settings.fixErrors', { n: wrong.length }) }}</button>
-        <span v-else class="status grow muted" role="status">{{ t('settings.unsaved', { n: count }) }}</span>
-        <button type="button" class="btn" :disabled="saving" @click="discard()">{{ t('settings.discard') }}</button>
-        <button type="button" class="btn primary" :disabled="saving" @click="submit">{{ t(saving ? 'settings.saving' : 'common.save') }}</button>
-      </div>
-    </div>
+    <form v-if="dirty" class="save" @submit.prevent="submit">
+      <SaveBar class="bar" :count :busy="saving" :errors="wrong.length" :failure @discard="discard" @errors="reveal(wrong[0]!.key)" />
+    </form>
 
     <Sheet v-if="outcome" :title="t(`settings.${outcome.kind}Title`)" @close="outcome = null">
       <p class="muted">{{ t(`settings.${outcome.kind}Text`) }}</p>
@@ -213,13 +200,12 @@ nav a > svg:first-child { color: var(--muted); }
 
 .body section { margin-bottom: var(--s6); }
 .body header { min-height: 32px; }
-.body header a { text-decoration: none; }
+.body header a { display: inline-flex; align-items: center; min-height: var(--tap); text-decoration: none; }
 .title { margin-bottom: var(--s4); }
 
-.bar { position: sticky; z-index: 6; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s6)); padding: var(--s2) var(--s4); background: var(--bg); border-top: 1px solid var(--line); }
-.status { font-size: 13px; text-align: left; min-height: var(--tap); display: flex; align-items: center; }
-.failure { color: var(--danger); }
-p.failure { padding: var(--s1) 0 var(--s2); }
+/* No box of its own, or the bar could not stick to the page. */
+.save { display: contents; }
+.bar { margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s6)); }
 .adjusted { width: 100%; min-height: 56px; padding: var(--s2) 0; text-align: left; }
 .address { margin-top: var(--s4); }
 
@@ -231,7 +217,7 @@ p.failure { padding: var(--s1) 0 var(--s2); }
   nav a > svg { width: 18px; height: 18px; }
   nav a[aria-current] { background: var(--brand-soft); color: var(--brand); }
   nav a[aria-current] > svg { color: inherit; }
-  .bar { bottom: 0; margin: 0 0 calc(-1 * var(--s6)) 276px; max-width: 640px; padding: var(--s3) 0; }
+  .bar { margin: 0 0 calc(-1 * var(--s6)) 276px; max-width: 640px; }
 }
 @media (hover: hover) and (min-width: 1024px) { nav a:not([aria-current]):hover { background: var(--surface); } }
 </style>

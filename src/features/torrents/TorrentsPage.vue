@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { ArrowDownUp, CheckCheck, Columns3, Ellipsis, ListChecks, ListFilter, Pause, Play, Plus, SlidersHorizontal, Square, SquareDashed, X } from 'lucide-vue-next'
+import { ArrowDownUp, CheckCheck, Columns3, Ellipsis, ListChecks, Pause, Play, Plus, Search, SlidersHorizontal, Square, SquareDashed, X } from 'lucide-vue-next'
 import { openAdd } from '@/features/add'
 import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
@@ -62,7 +62,7 @@ const title = computed(() => (selecting.value && !wide.value ? t('torrents.selec
         <button type="button" class="icon-btn" :aria-label="t('torrents.endSelection')" @click="clearSelection"><X /></button>
       </template>
       <template v-else>
-        <button type="button" class="icon-btn" :aria-label="t('torrents.searchBy')" :aria-pressed="searching" @click="searching ? closeSearch() : (searching = true)"><ListFilter /></button>
+        <button type="button" class="icon-btn" :aria-label="t('torrents.searchBy')" :aria-pressed="searching" @click="searching ? closeSearch() : (searching = true)"><Search /></button>
         <button type="button" class="icon-btn" :aria-label="t('common.more')" @click="sheet = 'menu'"><Ellipsis /></button>
       </template>
       <button v-if="wide || !selecting" type="button" class="icon-btn" :aria-label="t('torrents.addTorrent')" :title="t('torrents.addTorrent')" @click="openAdd()"><Plus /></button>
@@ -125,7 +125,7 @@ const title = computed(() => (selecting.value && !wide.value ? t('torrents.selec
       <MenuItem v-else :icon="Pause" :label="t('torrents.pauseSession')" :hint="t('torrents.pauseHint')" @click="menu(pauseSession)" />
     </Sheet>
     <Sheet v-if="sheet === 'filters' && !wide" :title="t('torrents.filters')" @close="sheet = ''">
-      <FilterPanel />
+      <FilterPanel phone />
       <template #footer>
         <button v-if="isFiltered" type="button" class="btn" @click="clearFilters">{{ t('torrents.clearFilters') }}</button>
         <button type="button" class="btn primary" @click="sheet = ''">{{ t('torrents.show', { n: visible.length }) }}</button>

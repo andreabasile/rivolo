@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
-import { ArrowDownUp, Menu, Rss, Search } from 'lucide-vue-next'
+import { ArrowDownUp, Menu, Rss, Globe } from 'lucide-vue-next'
 import { useRoute } from 'vue-router'
 import ActionsHost from './features/actions/ActionsHost.vue'
 import AddHost from './features/add/AddHost.vue'
@@ -69,7 +69,7 @@ const current = computed(() => {
 })
 const nav = computed(() => [
   { to: '/', label: t('common.torrents'), icon: ArrowDownUp },
-  ...(ui.showSearch ? [{ to: '/search', label: t('common.search'), icon: Search }] : []),
+  ...(ui.showSearch ? [{ to: '/search', label: t('common.search'), icon: Globe }] : []),
   ...(ui.showRss ? [{ to: '/rss', label: t('common.rss'), icon: Rss }] : []),
   { to: '/more', label: t('common.more'), icon: Menu },
 ])

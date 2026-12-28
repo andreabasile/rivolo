@@ -3,6 +3,7 @@ import { computed, ref, watch, type Component } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowDown, ArrowUp, Ellipsis, Play, Square, Unplug } from 'lucide-vue-next'
 import { openActions, startTorrents, stopTorrents } from '@/features/actions'
+import { stateColor, stateText } from '@/features/torrents/columns'
 import { duration, percent, speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { useTorrentSpeeds } from '@/lib/speed-history'
@@ -60,7 +61,7 @@ watch(() => hash, () => (name.value = torrent.value?.name ?? ''))
     <template v-if="torrent" #sub>
       <div class="status">
         <p class="row num">
-          <strong :style="{ color: `var(--${tone(torrent.state)})` }">{{ t(`detail.state_${torrent.state}`) }}</strong>
+          <strong :style="{ color: stateColor(torrent) }">{{ stateText(torrent) }}</strong>
           <span>{{ percent(torrent.progress) }}</span>
           <span v-if="torrent.dlspeed" class="rate"><ArrowDown :aria-label="t('detail.download')" />{{ speed(torrent.dlspeed) }}</span>
           <span v-if="torrent.upspeed" class="rate"><ArrowUp :aria-label="t('detail.upload')" />{{ speed(torrent.upspeed) }}</span>
@@ -85,8 +86,6 @@ watch(() => hash, () => (name.value = torrent.value?.name ?? ''))
 .status p { flex-wrap: wrap; gap: 0 var(--s3); margin-bottom: var(--s2); }
 .status p.error { margin: var(--s2) 0 0; color: var(--danger); }
 strong { font-weight: 600; }
-/* Solid, or an outlined square reads as a checkbox. */
-.toggle svg.lucide { width: 16px; height: 16px; fill: currentColor; }
 .rate { display: inline-flex; align-items: center; gap: 2px; }
 .rate svg.lucide { width: 14px; height: 14px; }
 .body { padding: var(--s4) var(--s4) var(--s6); }

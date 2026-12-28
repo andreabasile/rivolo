@@ -1,13 +1,30 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { X } from 'lucide-vue-next'
 import { t } from '@/lib/i18n'
+import { openSheets } from './sheets'
 
 /** Bottom sheet on phones, centred dialog on desktop. Mount with v-if; it opens itself. */
 defineProps<{ title: string; wide?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const el = useTemplateRef('el')
-onMounted(() => el.value!.showModal())
+const requestClose = () => emit('close')
+onMounted(() => {
+  el.value!.showModal()
+  openSheets.push(requestClose)
+})
+onBeforeUnmount(() => {
+  openSheets.splice(openSheets.indexOf(requestClose), 1)
+  // close() gives focus back to the opener; removing the element would drop it.
+  el.value!.close()
+  void nextTick(() => {
+    if (document.activeElement !== document.body) return
+    // The opener is gone: fall back to the title of what is on top now.
+    const title = ([...document.querySelectorAll('dialog[open]')].at(-1) ?? document).querySelector<HTMLElement>('h1, h2')
+    title?.setAttribute('tabindex', '-1')
+    title?.focus({ preventScroll: true })
+  })
+})
 </script>
 
 <template>

@@ -11,6 +11,16 @@ import { categoryTree, compareText, trackerIssues } from './filters'
 import { collapsed, counts, filters, hosts } from './list'
 import { addTags, removeCategories, removeTags } from './mutations'
 
+/** `phone`: the status list starts folded, or its 14 rows push everything else off screen. */
+const { phone } = defineProps<{ phone?: boolean }>()
+const STATUS_KEY = 'rivolo.phone-status-open'
+const statusOpen = ref(!phone || localStorage.getItem(STATUS_KEY) === '1')
+function onFold(kind: Kind, e: Event) {
+  if (kind !== 'status') return
+  statusOpen.value = (e.currentTarget as HTMLDetailsElement).open
+  if (phone) localStorage.setItem(STATUS_KEY, statusOpen.value ? '1' : '0')
+}
+
 type Kind = FilterItem['kind']
 interface Row extends FilterItem { count: number; depth?: number; children?: boolean; alarm?: boolean }
 
@@ -69,9 +79,10 @@ const add = (kind: Kind) => (kind === 'category' ? (editing.value = { name: '', 
 
 <template>
   <div>
-    <details v-for="s in sections" :key="s.kind" open>
+    <details v-for="s in sections" :key="s.kind" :open="s.kind !== 'status' || statusOpen" @toggle="onFold(s.kind, $event)">
       <summary class="row">
         <ChevronRight class="fold" aria-hidden="true" /><h3 class="grow">{{ s.title }}</h3>
+        <span v-if="s.kind === 'status' && !statusOpen" class="now num">{{ t(`torrents.filter_${filters.status}`) }} · {{ counts.status[filters.status] }}</span>
         <button v-if="s.kind === 'category' || s.kind === 'tag'" type="button" class="icon-btn" :aria-label="t(s.kind === 'category' ? 'torrents.newCategory' : 'torrents.newTag')"
           :title="t(s.kind === 'category' ? 'torrents.newCategory' : 'torrents.newTag')" @click.stop.prevent="add(s.kind)"><Plus /></button>
       </summary>
@@ -101,6 +112,7 @@ summary { min-height: var(--tap); gap: var(--s1); padding-left: var(--s1); list-
 summary::-webkit-details-marker { display: none; }
 .fold { width: 14px !important; height: 14px !important; color: var(--muted); transition: transform var(--fast); }
 details[open] .fold { transform: rotate(90deg); }
+.now { padding-right: var(--s2); color: var(--brand); font-weight: 600; }
 summary .icon-btn { color: var(--muted); }
 ul { list-style: none; padding: 0; }
 li { gap: 0; border-radius: var(--radius); }

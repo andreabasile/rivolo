@@ -9,6 +9,13 @@ export function common<K extends keyof Torrent>(torrents: Torrent[], key: K): To
 
 export const joinHashes = (torrents: Torrent[]) => torrents.map((x) => x.hash).join('|')
 export const tagsOf = (torrent: Pick<Torrent, 'tags'>) => (torrent.tags ? torrent.tags.split(', ') : [])
+
+/** What Enter means in "find or create": the label with exactly that name, or a new one. */
+export function typedLabel(text: string, labels: string[]): { name: string; isNew: boolean } | undefined {
+  const name = text.trim()
+  return name ? { name, isNew: !labels.includes(name) } : undefined
+}
+
 export const isFinished = (torrent: Pick<Torrent, 'progress'>) => torrent.progress === 1
 
 /** Which state changes make sense, following qBittorrent's transfer list menu. */

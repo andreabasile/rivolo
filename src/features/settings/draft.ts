@@ -8,10 +8,24 @@ export const read: Read = (key) => (key in draft ? draft[key] : appPrefs.value[k
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
+/** Copy of the draft being saved; null when no save is running. */
+let sending: AppPrefs | null = null
+
 export function change(key: string, value: unknown) {
   // web_ui_password is write-only: undefined on the server, empty means unchanged.
-  if (same(value, appPrefs.value[key] ?? '')) delete draft[key]
+  // During a save the server value is about to change, so an edit back to it must be remembered.
+  if (!sending && same(value, appPrefs.value[key] ?? '')) delete draft[key]
   else draft[key] = value
+}
+export const beginSave = () => (sending = JSON.parse(JSON.stringify(draft)))
+/** Call once the preferences are reloaded. After a successful save only the edits made meanwhile stay. */
+export function endSave(saved: boolean) {
+  const sent = sending ?? {}
+  sending = null
+  for (const key of Object.keys(draft)) {
+    if (saved && key in sent && same(draft[key], sent[key])) delete draft[key]
+    else change(key, draft[key])
+  }
 }
 export const discard = () => Object.keys(draft).forEach((key) => delete draft[key])
 
@@ -36,8 +50,8 @@ const isFullPath = (path: string) => /^(\/|[a-z]:[\\/]|\\\\)/i.test(path)
 export function validate(entry: Entry, value: any): Problem | null {
   if (entry.type === 'number') {
     if (value === entry.special) return null
-    // An unparsable field keeps its text in the draft.
-    if (typeof value !== 'number' || (!entry.decimal && !entry.scale && !Number.isInteger(value))) return { message: entry.decimal ? 'errDecimal' : 'errNumber' }
+    // An unparsable field is NaN.
+    if (typeof value !== 'number' || Number.isNaN(value) || (!entry.decimal && !entry.scale && !Number.isInteger(value))) return { message: entry.decimal ? 'errDecimal' : 'errNumber' }
     const shown = value / (entry.scale ?? 1)
     const { min = 0, max = 0 } = entry
     if (shown < min || shown > max) return max >= 2147483647 ? { message: 'errMin', params: { min } } : { message: 'errRange', params: { min, max } }
@@ -78,13 +92,11 @@ export function buildPayload(draft: AppPrefs, read: Read, byKey: Record<string, 
 }
 
 /**
- * The API ignores "default save location" for a folder that already has another target.
- * Returns the folder list to send first, without those folders, or null when it is not needed.
+ * The folder list in the form that the API needs. It ignores 1 ("default save location") for a folder that
+ * already has another target, but an empty path has the same meaning and is applied.
  */
-export function watchedReset(before: AppPrefs = {}, after: AppPrefs = {}) {
-  const stuck = Object.keys(after).filter((folder) => after[folder] === 1 && folder in before && before[folder] !== 1)
-  return stuck.length ? Object.fromEntries(Object.entries(after).filter(([folder]) => !stuck.includes(folder))) : null
-}
+export const watchedPayload = (before: AppPrefs = {}, after: AppPrefs): AppPrefs =>
+  Object.fromEntries(Object.entries(after).map(([folder, target]) => [folder, target === 1 && folder in before && before[folder] !== 1 ? '' : target]))
 
 const path = (text: string) => text.trim().replace(/(?<=[^/\\])[/\\]+$/, '')
 function comparable(key: string, value: any): string {

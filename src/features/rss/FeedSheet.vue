@@ -3,9 +3,11 @@ import { computed, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { post } from '@/lib/api'
 import { appPrefs } from '@/lib/app-prefs'
+import { ask } from '@/lib/feedback'
 import { t } from '@/lib/i18n'
 import Field from '@/ui/Field.vue'
 import Sheet from '@/ui/Sheet.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 import { change, folders, isInside, joinPath, moveItem, nodes, parentPath, type FeedNode } from './feeds'
 import { folderRoute } from './routes'
 
@@ -25,18 +27,23 @@ const busy = ref(false)
 const targets = computed(() => folders.value.filter((f) => !node || node.feed || !isInside(f.path, node.path)))
 const target = computed(() => joinPath(form.folder, form.name.trim()))
 
+const occupant = computed(() => (form.name.trim() && target.value !== node?.path ? nodes.value.find((n) => n.path === target.value) : undefined))
+/** A folder can be merged into another one: an interrupted move is completed that way. */
+const merging = computed(() => !!node && !node.feed && !!occupant.value && !occupant.value.feed)
+
 const errors = computed(() => ({
   url: kind === 'feed' && !form.url.trim() ? t('rss.required') : '',
   name: form.name.includes('\\') ? t('rss.noBackslash')
     : !form.name.trim() && (node || kind === 'folder') ? t('rss.required')
-    : form.name.trim() && target.value !== node?.path && nodes.value.some((n) => n.path === target.value) ? t('rss.nameTaken') : '',
-  // An empty string is also what the browser gives for text that is not a number.
+    : occupant.value && !merging.value ? t('rss.nameTaken') : '',
+  // NaN while the text is not a number.
   minutes: form.minutes !== '' && !(form.minutes > 0) ? t('rss.intervalInvalid') : '',
 }))
 
 async function submit() {
   tried.value = true
   if (busy.value || Object.values(errors.value).some(Boolean)) return
+  if (merging.value && !await ask({ title: t('rss.merge'), text: t('rss.mergeText', { name: form.name.trim() }), confirm: t('rss.mergeButton') })) return
   busy.value = true
   const url = form.url.trim()
   const interval = Math.round((form.minutes || 0) * 60)
@@ -74,12 +81,11 @@ async function submit() {
         </select>
       </Field>
       <Field v-if="kind === 'feed'" :label="t('rss.interval')" :hint="t('rss.intervalHint', { m: appPrefs.rss_refresh_interval ?? 30 })" :error="tried ? errors.minutes : ''">
-        <input v-model.number="form.minutes" class="input num" type="number" inputmode="decimal" min="1" step="any" :aria-invalid="tried && !!errors.minutes" />
+        <UnitInput v-model="form.minutes" decimal :unit="t('rss.minutes')" :invalid="tried && !!errors.minutes" />
       </Field>
     </form>
     <template #footer>
-      <button type="button" class="btn" @click="emit('close')">{{ t('common.cancel') }}</button>
-      <button form="feed" class="btn primary" :disabled="busy">{{ node ? t('common.save') : t('common.add') }}</button>
+      <button form="feed" class="btn primary block" :disabled="busy">{{ node ? t('common.save') : t('common.add') }}</button>
     </template>
   </Sheet>
 </template>

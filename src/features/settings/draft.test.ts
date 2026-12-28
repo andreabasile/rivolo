@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import inventory from '../../../scripts/inventory.json'
 import settings from '@/locales/settings'
-import { blockedBy, buildPayload, matches, notAccepted, problems, risks, validate, watchedReset } from './draft'
+import { blockedBy, buildPayload, matches, notAccepted, problems, risks, validate, watchedPayload } from './draft'
 import { byKey, entries, sections, atLeast } from './schema'
 
 const reader = (values: Record<string, any>) => (key: string) => values[key]
@@ -25,7 +25,7 @@ it('validates numbers by range, unit and special value', () => {
   expect(validate(byKey.listen_port!, 0)).toBeNull()
   expect(validate(byKey.listen_port!, 70000)?.message).toBe('errRange')
   expect(validate(byKey.dl_limit!, 1536)).toBeNull()
-  expect(validate(byKey.max_connec!, 'abc')?.message).toBe('errNumber')
+  expect(validate(byKey.max_connec!, NaN)?.message).toBe('errNumber')
   expect(validate(byKey.max_ratio!, 1.5)).toBeNull()
   expect(validate(byKey.web_ui_password!, '12345')?.message).toBe('errPassword')
   expect(validate(byKey.scan_dirs!, { watch: 1 })?.message).toBe('errFolder')
@@ -44,17 +44,17 @@ it('asks for the fields that an edit has just made necessary', () => {
   expect(problems(entries, { dht: true }, reader({ ...values, dht: true }), byKey)).toEqual([])
 })
 
-it('sends coupled keys together and drops invalid text', () => {
-  const values = { schedule_from_hour: 9, schedule_from_min: 30, max_ratio: -1, max_connec: 'x' }
-  expect(buildPayload({ schedule_from_hour: 9, max_ratio: -1, max_connec: 'x' }, reader(values), byKey))
+it('sends coupled keys together and drops invalid numbers', () => {
+  const values = { schedule_from_hour: 9, schedule_from_min: 30, max_ratio: -1, max_connec: NaN }
+  expect(buildPayload({ schedule_from_hour: 9, max_ratio: -1, max_connec: NaN }, reader(values), byKey))
     .toEqual({ schedule_from_hour: 9, schedule_from_min: 30, max_ratio: -1, max_ratio_enabled: false })
   expect(buildPayload({ web_ui_https_cert_path: '' }, reader({}), byKey)).toEqual({ web_ui_https_cert_path: '' })
   expect(buildPayload({ listen_port: 0 }, reader({}), byKey)).toEqual({ listen_port: 0, random_port: true })
 })
 
-it('removes a monitored folder before giving it the default location', () => {
-  expect(watchedReset({ '/a': '/x', '/b': 1 }, { '/a': 1, '/b': 1 })).toEqual({ '/b': 1 })
-  expect(watchedReset({ '/a': 1 }, { '/a': '/x' })).toBeNull()
+it('gives an existing monitored folder the default location in a form the API applies', () => {
+  expect(watchedPayload({ '/a': '/x', '/b': 1, '/c': 0 }, { '/a': 1, '/b': 1, '/c': 1, '/new': 1, '/d': '/y' }))
+    .toEqual({ '/a': '', '/b': 1, '/c': '', '/new': 1, '/d': '/y' })
 })
 
 it('reports only real differences after saving', () => {

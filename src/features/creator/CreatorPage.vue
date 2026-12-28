@@ -80,8 +80,10 @@ function created() {
       <button type="button" class="icon-btn" :aria-label="t('creator.new')" @click="creating = true"><Plus /></button>
     </template>
 
-    <p v-if="error" class="error" role="alert">{{ t('creator.loadFailed') }}: {{ error }}</p>
-    <p v-if="!tasks && !error" class="muted" role="status">{{ t('common.loading') }}</p>
+    <Empty v-if="!tasks && error" :title="t('creator.loadFailed')" :text="error" role="alert">
+      <button type="button" class="btn" @click="load">{{ t('common.retry') }}</button>
+    </Empty>
+    <p v-else-if="!tasks" class="muted" role="status">{{ t('common.loading') }}</p>
     <Empty v-else-if="tasks && !tasks.length" :title="t('creator.empty')" :text="t('creator.emptyText')" :icon="FilePlus">
       <button type="button" class="btn primary" @click="creating = true">{{ t('creator.new') }}</button>
     </Empty>

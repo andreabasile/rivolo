@@ -4,6 +4,7 @@ import { post } from '@/lib/api'
 import { t } from '@/lib/i18n'
 import type { Torrent } from '@/lib/types'
 import Field from '@/ui/Field.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 import { act } from './index'
 import { common, isFinished, joinHashes } from './selection'
 
@@ -37,10 +38,10 @@ async function save() {
 <template>
   <form id="action-form" class="col" @submit.prevent="save">
     <Field v-if="!torrents.every(isFinished)" :label="t('actions.downloadLimit')" :hint="hint('dl_limit')">
-      <input v-model.number="down" class="input num" type="number" inputmode="numeric" min="0" :max="MAX_KIB" step="1" :placeholder="placeholder('dl_limit')" />
+      <UnitInput v-model="down" unit="KiB/s" :max="MAX_KIB" :placeholder="placeholder('dl_limit')" />
     </Field>
     <Field :label="t('actions.uploadLimit')" :hint="hint('up_limit')">
-      <input v-model.number="up" class="input num" type="number" inputmode="numeric" min="0" :max="MAX_KIB" step="1" :placeholder="placeholder('up_limit')" />
+      <UnitInput v-model="up" unit="KiB/s" :max="MAX_KIB" :placeholder="placeholder('up_limit')" />
     </Field>
   </form>
 </template>

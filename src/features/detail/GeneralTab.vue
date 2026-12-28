@@ -39,7 +39,7 @@ const stopped = computed(() => isStopped(torrent.state))
 const seeking = computed(() => !!info.value?.has_metadata && info.value.progress < 1 && !stopped.value
   && !torrent.state.startsWith('queued') && !isChecking(torrent.state) && !isErrored(torrent.state))
 
-const { failed } = usePoll(async () => {
+const { failed, reload } = usePoll(async () => {
   const hash = torrent.hash
   info.value = await get<Properties>('torrents/properties', { hash })
   // A complete map does not change, and can be large.
@@ -48,7 +48,7 @@ const { failed } = usePoll(async () => {
 })
 
 const maxAvailability = computed(() => availability.value.reduce((a, b) => Math.max(a, b), 0))
-const showChart = computed(() => (!stopped.value && !torrent.state.startsWith('queued') && !isErrored(torrent.state)) || samples.some((s) => s.down || s.up))
+const showChart = computed(() => samples.some((s) => s.down || s.up))
 
 const limit = (n: number) => (n > 0 ? speed(n) : t('common.unlimited'))
 const average = (n: number) => (n < 0 ? '–' : speed(n))
@@ -110,16 +110,30 @@ const pieces = computed(() => {
 </script>
 
 <template>
-  <LoadState v-if="!info" :failed />
+  <LoadState v-if="!info" :failed @retry="reload" />
   <div v-else class="general">
     <div class="column">
+      <section>
+        <h3>{{ t('detail.transfer') }}</h3>
+        <FactList :facts="transfer" />
+      </section>
       <section v-if="showChart">
-        <h2>{{ t('detail.speed') }}</h2>
+        <h3>{{ t('detail.speed') }}</h3>
         <SpeedChart :samples />
+      </section>
+    </div>
+    <div class="column">
+      <section>
+        <h3>{{ t('detail.information') }}</h3>
+        <FactList :facts="about" />
+      </section>
+      <section>
+        <h3>{{ t('detail.location') }}</h3>
+        <FactList :facts="places" />
       </section>
       <section>
         <div class="row heading">
-          <h2 class="grow">{{ t('detail.pieces') }}</h2>
+          <h3 class="grow">{{ t('detail.pieces') }}</h3>
           <button v-if="info.has_metadata" type="button" class="btn ghost hashes" @click="showHashes = true">{{ t('detail.pieceHashes') }}</button>
         </div>
         <template v-if="info.has_metadata">
@@ -138,20 +152,6 @@ const pieces = computed(() => {
         </template>
         <p v-else class="muted">{{ t('detail.noMetadata') }}</p>
       </section>
-      <section>
-        <h2>{{ t('detail.information') }}</h2>
-        <FactList :facts="about" />
-      </section>
-    </div>
-    <div class="column">
-      <section>
-        <h2>{{ t('detail.transfer') }}</h2>
-        <FactList :facts="transfer" />
-      </section>
-      <section>
-        <h2>{{ t('detail.location') }}</h2>
-        <FactList :facts="places" />
-      </section>
     </div>
     <PieceHashes v-if="showHashes" :hash="torrent.hash" @close="showHashes = false" />
   </div>
@@ -160,9 +160,9 @@ const pieces = computed(() => {
 <style scoped>
 .general, .column { display: grid; gap: var(--s6); align-content: start; min-width: 0; }
 section { min-width: 0; }
-h2 { margin-bottom: var(--s2); }
+h3 { margin-bottom: var(--s2); }
 .heading { min-height: var(--tap); }
-.heading h2 { margin: 0; }
+.heading h3 { margin: 0; }
 .hashes { margin-right: calc(-1 * var(--s4)); color: var(--brand); }
 .pieces-text { margin-bottom: var(--s3); }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin-top: var(--s2); }

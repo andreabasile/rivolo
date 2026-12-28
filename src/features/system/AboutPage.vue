@@ -69,18 +69,18 @@ const links = computed(() => [
         </div>
         <div class="col">
           <section>
-            <h2>{{ t('system.links') }}</h2>
+            <h3>{{ t('system.links') }}</h3>
             <ul class="list">
               <li v-for="link in links" :key="link.href"><a :href="link.href" target="_blank" rel="noopener noreferrer" class="row"><span class="grow">{{ link.label }}</span><ExternalLink class="muted" aria-hidden="true" /></a></li>
             </ul>
           </section>
           <section class="prose">
-            <h2>{{ t('system.credits') }}</h2>
+            <h3>{{ t('system.credits') }}</h3>
             <p>{{ t('system.maintainer') }}: Sledgehammer999 (<a href="mailto:sledgehammer999@qbittorrent.org">email</a>)<br>{{ t('system.originalAuthor') }}: Christophe Dumez (<a href="mailto:chris@qbittorrent.org">email</a>)</p>
             <p>{{ t('system.thanks') }} <a href="https://github.com/qbittorrent/qBittorrent/graphs/contributors" target="_blank" rel="noopener noreferrer">{{ t('system.contributors') }}</a> · <a href="https://explore.transifex.com/sledgehammer999/qbittorrent/" target="_blank" rel="noopener noreferrer">{{ t('system.translators') }}</a></p>
           </section>
           <section class="prose">
-            <h2>{{ t('system.licence') }}</h2>
+            <h3>{{ t('system.licence') }}</h3>
             <p>{{ t('system.licenceText') }} <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html" target="_blank" rel="noopener noreferrer">GNU GPL v2</a></p>
             <p>{{ t('system.uiLicence') }}</p>
             <p>{{ t('system.dbip') }} <a href="https://db-ip.com/" target="_blank" rel="noopener noreferrer">db-ip.com</a></p>

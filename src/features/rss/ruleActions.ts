@@ -38,7 +38,10 @@ export async function removeRule(rule: string) {
 export async function forgetEpisodes(rule: string) {
   const n = rules.value[rule]?.previouslyMatchedEpisodes.length ?? 0
   const answer = await ask({ title: t('rss.clearEpisodes'), text: t('rss.clearEpisodesText', { n }), confirm: t('rss.clear'), danger: true })
-  return !!answer && attempt(() => clearEpisodes(rule), t('rss.cleared'))
+  return !!answer && attempt(async () => {
+    if (await clearEpisodes(rule)) toast(t('rss.cleared'))
+    else toast(t('rss.ruleGone'), { error: true })
+  })
 }
 
 export const exportRules = () => attempt(() => download('rss/exportRules', {}, 'rss-downloader-rules.json'))

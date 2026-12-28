@@ -9,6 +9,8 @@ export default defineMessages(
 
     username: 'Username',
     password: 'Password',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     login: 'Log in',
     loggingIn: 'Logging in…',
     wrongCredentials: 'Wrong username or password.',
@@ -104,6 +106,8 @@ export default defineMessages(
     blockedIps: 'Blocked IPs',
     searchLog: 'Search the log',
     levels: 'Levels',
+    levelsActive: 'Levels, {n} of 4 shown',
+    copyHint: 'tap a row to copy it',
     normal: 'Normal',
     info: 'Info',
     warning: 'Warning',
@@ -136,6 +140,7 @@ export default defineMessages(
     required: 'Required',
     cookieSaved: 'Cookie saved',
     cookieDeleted: 'Cookie deleted',
+    deleteThisCookie: 'Delete this cookie',
     deleteCookie: 'Delete cookie?',
     deleteCookieText: '“{name}” of {domain} will no longer be sent.',
 
@@ -223,6 +228,8 @@ export default defineMessages(
 
     username: 'Nome utente',
     password: 'Password',
+    showPassword: 'Mostra password',
+    hidePassword: 'Nascondi password',
     login: 'Accedi',
     loggingIn: 'Accesso in corso…',
     wrongCredentials: 'Nome utente o password errati.',
@@ -250,7 +257,7 @@ export default defineMessages(
     magnetUnsupported: 'Questo browser non lo supporta',
     magnetAsked: 'Ora conferma nel browser, se lo chiede',
 
-    pauseSession: 'Pausa sessione',
+    pauseSession: 'Metti in pausa la sessione',
     resumeSession: 'Riprendi sessione',
     pauseHint: 'Sospende tutto il traffico senza fermare i torrent',
     pausedNotice: 'La sessione è in pausa: tutto il traffico è sospeso',
@@ -318,6 +325,8 @@ export default defineMessages(
     blockedIps: 'IP bloccati',
     searchLog: 'Cerca nel registro',
     levels: 'Livelli',
+    levelsActive: 'Livelli, {n} di 4 visibili',
+    copyHint: 'tocca una riga per copiarla',
     normal: 'Normale',
     info: 'Info',
     warning: 'Avviso',
@@ -350,6 +359,7 @@ export default defineMessages(
     required: 'Obbligatorio',
     cookieSaved: 'Cookie salvato',
     cookieDeleted: 'Cookie eliminato',
+    deleteThisCookie: 'Elimina questo cookie',
     deleteCookie: 'Eliminare il cookie?',
     deleteCookieText: '«{name}» di {domain} non sarà più inviato.',
 

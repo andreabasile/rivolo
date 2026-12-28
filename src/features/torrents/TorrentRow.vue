@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ArrowDown, ArrowUp, Check, EllipsisVertical } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, Check, Ellipsis } from 'lucide-vue-next'
 import { openActions } from '@/features/actions'
 import { bytes, percent, ratio, speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
@@ -59,7 +59,7 @@ function open(e: MouseEvent, navigate: (e: MouseEvent) => void, selecting: boole
         </span>
       </a>
     </RouterLink>
-    <button v-if="!selecting" type="button" class="icon-btn" :aria-label="t('torrents.actionsFor', { name: torrent.name })" @click="openActions([torrent.hash])"><EllipsisVertical /></button>
+    <button v-if="!selecting" type="button" class="icon-btn" :aria-label="t('torrents.actionsFor', { name: torrent.name })" @click="openActions([torrent.hash])"><Ellipsis /></button>
   </li>
 </template>
 

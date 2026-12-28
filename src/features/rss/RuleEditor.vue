@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref, useTemplateRef } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router'
 import { ask, attempt, toast } from '@/lib/feedback'
@@ -8,9 +8,11 @@ import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
 import Field from '@/ui/Field.vue'
 import PathInput from '@/ui/PathInput.vue'
+import SaveBar from '@/ui/SaveBar.vue'
 import Toggle from '@/ui/Toggle.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 import { nodes } from './feeds'
-import { isDirty, isEpisodeFilter, merge, rules, toForm, updateRule, type Rule } from './rules'
+import { countChanges, isEpisodeFilter, merge, rules, toForm, updateRule, type Rule } from './rules'
 import ShareLimit from './ShareLimit.vue'
 
 /** Mounted with the rule name as key. */
@@ -18,16 +20,19 @@ const { name, rule } = defineProps<{ name: string; rule: Rule }>()
 const before = ref(toForm(rule))
 const form = reactive(toForm(rule))
 const params = form.torrentParams
-const dirty = computed(() => isDirty(before.value, form))
+const changed = computed(() => countChanges(before.value, form))
+const dirty = computed(() => changed.value > 0)
 defineExpose({ dirty })
 
 const customPath = ref(params.save_path !== '')
 const moreOpen = ref(false)
+const formEl = useTemplateRef('formEl')
 const tried = ref(false)
 const busy = ref(false)
 
 const pathError = computed(() => tried.value && customPath.value && !params.save_path.trim() ? t('rss.required') : '')
-const lastMatch = computed(() => Date.parse(rule.lastMatch) / 1000)
+// 1970 stands for an unknown date, see nudge().
+const lastMatch = computed(() => Math.max(0, Date.parse(rule.lastMatch) / 1000 - 86400) && Date.parse(rule.lastMatch) / 1000)
 
 const feeds = computed(() => {
   const known = nodes.value.flatMap((n) => n.feed ? [{ url: n.feed.url, name: n.name, missing: false }] : [])
@@ -58,7 +63,8 @@ function toggleCustomPath(on: boolean) {
 /** bytes/s in the rule, KiB/s on screen, -1 when empty */
 const kib = (key: 'download_limit' | 'upload_limit') => computed<number | ''>({
   get: () => params[key] > 0 ? params[key] / 1024 : '',
-  set: (value) => { params[key] = value && value > 0 ? Math.round(value * 1024) : -1 },
+  // NaN stays: it marks text that is not a number, which blocks saving.
+  set: (value) => { params[key] = Number.isNaN(value) ? NaN : value && value > 0 ? Math.round(value * 1024) : -1 },
 })
 const downloadLimit = kib('download_limit')
 const uploadLimit = kib('upload_limit')
@@ -78,9 +84,24 @@ const more: { key: 'add_to_top_of_queue' | 'stop_condition' | 'use_download_path
 ]
 const forced = computed({ get: () => params.operating_mode === 'Forced', set: (on) => { params.operating_mode = on ? 'Forced' : 'AutoManaged' } })
 
+function reset(to: Rule) {
+  before.value = toForm(to)
+  Object.assign(params, toForm(to).torrentParams)
+  Object.assign(form, toForm(to), { torrentParams: params })
+  customPath.value = params.save_path !== ''
+  tried.value = false
+}
+
 async function save() {
   tried.value = true
   if (busy.value || pathError.value) return
+  if (!formEl.value!.checkValidity()) {
+    // The wrong field may be in the closed part, where the browser cannot show its message.
+    moreOpen.value = true
+    await nextTick()
+    formEl.value!.reportValidity()
+    return
+  }
   if (newTag.value.trim()) addTags()
   // A cleared number field holds an empty string.
   form.ignoreDays = Math.max(0, Math.round(Number(form.ignoreDays) || 0))
@@ -89,10 +110,7 @@ async function save() {
   const edited = toForm(form)
   await attempt(async () => {
     if (!await updateRule(name, (current) => merge(current, before.value, edited))) return toast(t('rss.ruleGone'), { error: true })
-    const saved = rules.value[name]!
-    before.value = toForm(saved)
-    Object.assign(params, toForm(saved).torrentParams)
-    Object.assign(form, toForm(saved), { torrentParams: params })
+    reset(rules.value[name]!)
     toast(t('rss.saved'))
   })
   busy.value = false
@@ -108,9 +126,9 @@ onBeforeRouteUpdate(mayLeave)
 </script>
 
 <template>
-  <form class="editor" novalidate @submit.prevent="save">
+  <form ref="formEl" class="editor" novalidate @submit.prevent="save">
     <section>
-      <h2>{{ t('rss.whichArticles') }}</h2>
+      <h3>{{ t('rss.whichArticles') }}</h3>
       <Field :label="t('rss.mustContain')"><input v-model="form.mustContain" class="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /></Field>
       <Field :label="t('rss.mustNotContain')" :hint="form.useRegex ? t('rss.regexHint') : t('rss.wildcardHint')"><input v-model="form.mustNotContain" class="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" /></Field>
       <Toggle v-model="form.useRegex" :label="t('rss.useRegex')" />
@@ -119,12 +137,12 @@ onBeforeRouteUpdate(mayLeave)
       </Field>
       <Toggle v-model="form.smartFilter" :label="t('rss.smartFilter')" :hint="t('rss.smartHint')" />
       <Field :label="t('rss.ignoreDays')" :hint="`${t('rss.ignoreHint')} ${t('rss.lastMatch', { when: lastMatch ? date(lastMatch) : t('rss.never') })}`">
-        <input v-model.number="form.ignoreDays" class="input num short" type="number" min="0" step="1" inputmode="numeric" />
+        <UnitInput v-model="form.ignoreDays" class="short" :unit="t('rss.days')" />
       </Field>
     </section>
 
     <section>
-      <h2>{{ t('rss.fromFeeds') }}</h2>
+      <h3>{{ t('rss.fromFeeds') }}</h3>
       <p v-if="!feeds.length" class="muted small">{{ t('rss.noFeedsToPick') }}</p>
       <p v-else-if="!form.affectedFeeds.length" class="muted small">{{ t('rss.noFeedSelected') }}</p>
       <ul class="feeds">
@@ -138,7 +156,7 @@ onBeforeRouteUpdate(mayLeave)
     </section>
 
     <section>
-      <h2>{{ t('rss.whenAdded') }}</h2>
+      <h3>{{ t('rss.whenAdded') }}</h3>
       <Field :label="t('rss.category')">
         <select v-model="params.category" class="select">
           <option value="">{{ t('rss.noCategory') }}</option>
@@ -163,7 +181,7 @@ onBeforeRouteUpdate(mayLeave)
     </section>
 
     <details :open="moreOpen" @toggle="moreOpen = ($event.target as HTMLDetailsElement).open">
-      <summary><h2>{{ t('rss.moreOptions') }}</h2></summary>
+      <summary><h3>{{ t('rss.moreOptions') }}</h3></summary>
       <div class="col">
         <Field v-for="item in more" :key="item.key" :label="item.label">
           <select v-model="params[item.key]" class="select"><option v-for="o in item.options" :key="String(o.value)" :value="o.value">{{ o.label }}</option></select>
@@ -171,11 +189,11 @@ onBeforeRouteUpdate(mayLeave)
         <Field v-if="params.use_download_path !== false" :label="t('rss.incompletePath')"><PathInput v-model="params.download_path" /></Field>
         <Toggle v-model="forced" :label="t('rss.forceStart')" />
         <Toggle v-model="params.seed_mode" :label="t('rss.seedMode')" :hint="t('rss.seedModeHint')" />
-        <Field :label="t('rss.downloadLimit')" :hint="t('rss.emptyUnlimited')"><input v-model.number="downloadLimit" class="input num short" type="number" min="0" step="any" inputmode="numeric" /></Field>
-        <Field :label="t('rss.uploadLimit')" :hint="t('rss.emptyUnlimited')"><input v-model.number="uploadLimit" class="input num short" type="number" min="0" step="any" inputmode="numeric" /></Field>
-        <ShareLimit v-model="params.ratio_limit" :label="t('rss.ratioLimit')" :step="0.1" />
-        <ShareLimit v-model="params.seeding_time_limit" :label="t('rss.seedingLimit')" />
-        <ShareLimit v-model="params.inactive_seeding_time_limit" :label="t('rss.inactiveLimit')" />
+        <Field :label="t('rss.downloadLimit')"><UnitInput v-model="downloadLimit" class="short" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('rss.uploadLimit')"><UnitInput v-model="uploadLimit" class="short" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
+        <ShareLimit v-model="params.ratio_limit" :label="t('rss.ratioLimit')" decimal />
+        <ShareLimit v-model="params.seeding_time_limit" :label="t('rss.seedingLimit')" :unit="t('rss.minutes')" />
+        <ShareLimit v-model="params.inactive_seeding_time_limit" :label="t('rss.inactiveLimit')" :unit="t('rss.minutes')" />
         <Field :label="t('rss.limitsMode')">
           <select v-model="params.share_limits_mode" class="select">
             <option value="Default">{{ t('rss.globalSetting') }}</option><option value="MatchAny">{{ t('rss.limitsAny') }}</option><option value="MatchAll">{{ t('rss.limitsAll') }}</option>
@@ -191,7 +209,7 @@ onBeforeRouteUpdate(mayLeave)
       </div>
     </details>
 
-    <div v-if="dirty" class="bar"><button class="btn primary" :disabled="busy">{{ t('common.save') }}</button></div>
+    <SaveBar v-if="dirty" class="bar" :count="changed" :busy @discard="reset(rule)" />
   </form>
 </template>
 
@@ -214,12 +232,9 @@ details[open] summary::after { rotate: 225deg; }
 .label { font-size: 13px; font-weight: 550; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .tags .chip { max-width: 100%; overflow: hidden; }
-.bar { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: var(--s3) var(--s4); background: var(--bg); border-top: 1px solid var(--line); }
-.bar .btn { width: 100%; }
 @media (min-width: 1024px) {
   .editor > * { padding-inline: var(--s5); }
   .editor > * > :deep(*) { max-width: 560px; }
-  .bar { bottom: 0; }
-  .bar .btn { width: auto; min-width: 120px; }
+  .editor > .bar { padding-inline: var(--s5); }
 }
 </style>

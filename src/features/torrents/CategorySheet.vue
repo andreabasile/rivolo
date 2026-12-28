@@ -102,10 +102,9 @@ async function save() {
             <option value="unlimited">{{ t('common.unlimited') }}</option>
             <option value="custom">{{ t('torrents.custom') }}</option>
           </select>
-          <template v-if="limits[key].kind === 'custom'">
-            <input v-model.number="limits[key].value" class="input figure num" type="number" inputmode="decimal" min="0" :step="key === 'ratio_limit' ? 0.01 : 1" :aria-label="t(`torrents.${key}`)" :aria-invalid="badLimit(key)" />
-            <span v-if="key !== 'ratio_limit'" class="muted small">min</span>
-          </template>
+          <span v-if="limits[key].kind === 'custom'" class="figure">
+            <input v-model.number="limits[key].value" class="input num" :class="{ unit: key !== 'ratio_limit' }" type="number" inputmode="decimal" min="0" :step="key === 'ratio_limit' ? 0.01 : 1" :aria-label="t(`torrents.${key}`)" :aria-invalid="badLimit(key)" /><span v-if="key !== 'ratio_limit'" class="muted small">min</span>
+          </span>
         </span>
       </Field>
       <Field :label="t('torrents.limitsMode')">
@@ -122,13 +121,15 @@ async function save() {
       </Field>
     </form>
     <template #footer>
-      <button type="button" class="btn" @click="emit('close')">{{ t('common.cancel') }}</button>
-      <button form="category" class="btn primary" :disabled="busy">{{ t(edit ? 'common.save' : 'common.add') }}</button>
+      <button form="category" class="btn primary block" :disabled="busy">{{ t(edit ? 'common.save' : 'common.add') }}</button>
     </template>
   </Sheet>
 </template>
 
 <style scoped>
-.figure { width: 104px; flex: none; }
+.figure { position: relative; width: 116px; flex: none; }
+.figure span { position: absolute; right: var(--s3); top: 50%; translate: 0 -50%; pointer-events: none; }
+.unit { padding-right: 44px; appearance: textfield; }
+.unit::-webkit-inner-spin-button { display: none; }
 h3 { padding-top: var(--s2); }
 </style>

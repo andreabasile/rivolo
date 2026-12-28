@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { isDirty, isEpisodeFilter, merge, toForm, type Rule } from './rules'
+import { countChanges, isEpisodeFilter, merge, toForm, type Rule } from './rules'
 
 const rule = {
   enabled: true, priority: 3, mustContain: 'a', lastMatch: '', previouslyMatchedEpisodes: ['1x1'], affectedFeeds: ['http://gone'],
@@ -8,11 +8,11 @@ const rule = {
 
 it('writes only what was edited', () => {
   const before = toForm(rule), after = toForm(rule)
-  expect(isDirty(before, after)).toBe(false)
+  expect(countChanges(before, after)).toBe(0)
   after.mustContain = 'b'
   after.torrentParams.tags.push('y')
   after.torrentParams.stopped = true
-  expect(isDirty(before, after)).toBe(true)
+  expect(countChanges(before, after)).toBe(3)
   // The rule matched another episode and was disabled while the editor was open.
   const current = { ...rule, enabled: false, previouslyMatchedEpisodes: ['1x1', '1x2'], unknownField: 1 } as Rule
   expect(merge(current, before, after)).toEqual({

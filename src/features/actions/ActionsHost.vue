@@ -5,6 +5,7 @@ import { post } from '@/lib/api'
 import { speed } from '@/lib/format'
 import { t } from '@/lib/i18n'
 import { store } from '@/lib/sync'
+import type { Torrent } from '@/lib/types'
 import MenuItem from '@/ui/MenuItem.vue'
 import Sheet from '@/ui/Sheet.vue'
 import AdvancedView from './AdvancedView.vue'
@@ -33,7 +34,9 @@ watch(() => torrents.value.length, (n) => n || close())
 
 const hashes = () => torrents.value.map((x) => x.hash)
 const closeIf = async (done: Promise<boolean>) => {
-  if (await done) close()
+  const targets = actionTargets.value
+  // The sheet may have been reopened for other torrents meanwhile.
+  if ((await done) && actionTargets.value === targets) close()
 }
 const forceStart = () => act(
   () => post('torrents/setForceStart', { hashes: hashes().join('|'), value: true }),
@@ -90,9 +93,12 @@ const extras = computed(() => {
 })
 const forms: View[] = ['details', 'location', 'speed', 'share', 'ssl']
 
+// Forms compare with what they showed when opened, so they get a copy that sync cannot change under them.
+const opened = ref<Torrent[]>([])
 const content = ref<HTMLElement>()
 async function open(next?: View) {
   const previous = view.value
+  opened.value = torrents.value.map((x) => ({ ...x }))
   view.value = next
   await nextTick()
   // Keep keyboard focus on the way in and out; this also scrolls to the top of the new view.
@@ -120,7 +126,7 @@ watch(rows, (list) => {
       </template>
       <template v-else>
         <button type="button" class="up small" @click="open(view === 'ssl' ? 'advanced' : undefined)"><ChevronLeft aria-hidden="true" /><span class="sr-only">{{ t('common.back') }}: </span><span class="truncate">{{ view === 'ssl' ? t('actions.advanced') : subject }}</span></button>
-        <component :is="views[view]" :key="view" v-bind="extras" :torrents @done="close" />
+        <component :is="views[view]" :key="view" v-bind="extras" :torrents="forms.includes(view) ? opened : torrents" @done="close" />
       </template>
     </div>
     <template v-if="view && forms.includes(view)" #footer>

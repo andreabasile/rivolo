@@ -49,16 +49,18 @@ export function ask(options: Ask): Promise<Answer | null> {
 }
 
 export async function copy(text: string) {
+  let copied = true
   try {
     await navigator.clipboard.writeText(text)
   } catch {
     // The clipboard API needs HTTPS; most installs are plain HTTP on a LAN.
     const area = Object.assign(document.createElement('textarea'), { value: text })
-    const host = document.querySelector('dialog[open]') ?? document.body
+    // Only the topmost modal dialog can take focus.
+    const host = [...document.querySelectorAll('dialog[open]')].at(-1) ?? document.body
     host.append(area)
     area.select()
-    document.execCommand('copy')
+    copied = document.execCommand('copy')
     area.remove()
   }
-  toast(t('common.copied'))
+  toast(t(copied ? 'common.copied' : 'common.copyFailed'), { error: !copied })
 }

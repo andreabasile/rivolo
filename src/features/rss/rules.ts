@@ -36,7 +36,9 @@ function changes<T extends object>(before: T, after: T): Partial<T> {
   return Object.fromEntries(Object.entries(after).filter(([key, value]) =>
     JSON.stringify(value) !== JSON.stringify(before[key as keyof T]))) as Partial<T>
 }
-export const isDirty = (before: Rule, after: Rule) => Object.keys(changes(before, after)).length > 0
+/** Number of edited fields. */
+export const countChanges = ({ torrentParams: before, ...rule }: Rule, { torrentParams: after, ...edited }: Rule) =>
+  Object.keys(changes(rule, edited as typeof rule)).length + Object.keys(changes(before, after)).length
 
 /** Applies only what was edited, so fields matched or changed meanwhile, or not shown, survive. */
 export const merge = (current: Rule, before: Rule, after: Rule): Rule => ({
@@ -77,16 +79,15 @@ export async function updateRule(name: string, edit: (current: Rule) => Rule) {
   return true
 }
 
-/**
- * qBittorrent 5.3 ignores an update that only changes the episode list, so something else has to
- * change too: write it with a different priority first, disabled so nothing is downloaded meanwhile.
- */
-export async function clearEpisodes(name: string) {
-  await loadRules()
-  const rule = rules.value[name]
-  if (!rule) return
-  const cleared = { ...rule, previouslyMatchedEpisodes: [] }
-  await setRule(name, { ...cleared, enabled: false, priority: rule.priority + 1 })
-  await setRule(name, cleared)
-  await loadRules()
+/** Same moment, one second away. An unknown date becomes 1970, which blocks nothing. */
+export function nudge(lastMatch: string) {
+  const time = Date.parse(lastMatch) || 0
+  return new Date(time + 1000).toUTCString().replace('GMT', '+0000')
 }
+
+/**
+ * qBittorrent 5.3 ignores an update that only changes the episode list, so the last match moves by
+ * a second too. One write: the rule is either cleared or untouched, never left half changed.
+ */
+export const clearEpisodes = (name: string) =>
+  updateRule(name, (rule) => ({ ...rule, previouslyMatchedEpisodes: [], lastMatch: nudge(rule.lastMatch) }))

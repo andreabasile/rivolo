@@ -8,6 +8,7 @@ import { store } from '@/lib/sync'
 import Field from '@/ui/Field.vue'
 import PathInput from '@/ui/PathInput.vue'
 import Toggle from '@/ui/Toggle.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 import type { AddOptions, defaultPaths } from './sources'
 
 /** Everything beyond "what" and "where": edits the given options in place. */
@@ -43,6 +44,7 @@ get<typeof plugins.value>('search/plugins').then((list) => (plugins.value = list
 </script>
 
 <template>
+  <!-- A wrong value in a closed section would block the form without a word. -->
   <details>
     <summary class="row"><ChevronRight aria-hidden="true" />{{ t('add.options') }}</summary>
 
@@ -94,8 +96,8 @@ get<typeof plugins.value>('search/plugins').then((list) => (plugins.value = list
         <Toggle v-model="o.firstLast" :label="t('add.firstLast')" />
       </div>
       <div class="pair">
-        <Field :label="t('add.dlLimit')"><input v-model.number="o.dlLimit" class="input num" type="number" min="0" inputmode="numeric" :placeholder="t('common.unlimited')" /></Field>
-        <Field :label="t('add.upLimit')"><input v-model.number="o.upLimit" class="input num" type="number" min="0" inputmode="numeric" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('add.dlLimit')"><UnitInput v-model="o.dlLimit" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
+        <Field :label="t('add.upLimit')"><UnitInput v-model="o.upLimit" unit="KiB/s" decimal :max="2097151" :placeholder="t('common.unlimited')" /></Field>
       </div>
       <Field v-if="plugins.length" :label="t('add.downloader')">
         <select v-model="o.downloader" class="select">

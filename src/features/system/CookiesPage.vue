@@ -96,11 +96,10 @@ async function remove() {
         <Field :label="t('common.name')" :error="missing('name')"><input v-model="form.name" class="input" autocapitalize="off" autocorrect="off" spellcheck="false" :aria-invalid="!!missing('name')" /></Field>
         <Field :label="t('system.value')"><textarea v-model="form.value" class="textarea mono" autocapitalize="off" spellcheck="false" /></Field>
         <Field :label="t('system.expires')" :hint="t('system.expiresHint')"><input v-model="form.expires" class="input" type="datetime-local" /></Field>
+        <button v-if="editing.old" type="button" class="btn ghost delete" @click="remove">{{ t('system.deleteThisCookie') }}</button>
       </form>
       <template #footer>
-        <button v-if="editing.old" type="button" class="btn delete" @click="remove">{{ t('common.delete') }}</button>
-        <button type="button" class="btn" @click="editing = null">{{ t('common.cancel') }}</button>
-        <button form="cookie" class="btn primary">{{ t('common.save') }}</button>
+        <button form="cookie" class="btn primary block">{{ t('common.save') }}</button>
       </template>
     </Sheet>
   </Page>

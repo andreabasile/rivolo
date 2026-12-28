@@ -9,7 +9,7 @@ import { store } from '@/lib/sync'
 import type { Torrent } from '@/lib/types'
 import MenuItem from '@/ui/MenuItem.vue'
 import { act } from './index'
-import { joinHashes, tagsOf } from './selection'
+import { joinHashes, tagsOf, typedLabel } from './selection'
 
 /** Pick or create: one category, or any number of tags. */
 const { kind, torrents } = defineProps<{ kind: 'category' | 'tags'; torrents: Torrent[] }>()
@@ -54,9 +54,10 @@ async function create() {
   if (kind === 'category') return setCategory(name.value, true)
   if (await addTags(name.value)) query.value = ''
 }
+// Enter only ever applies the typed name: never a partial match, never a removal.
 function submit() {
-  if (!name.value) return
-  void (matches.value[0] ? pick(matches.value[0]) : create())
+  const choice = typedLabel(query.value, labels.value)
+  if (choice) void (kind === 'category' && !choice.isNew ? setCategory(choice.name) : create())
 }
 </script>
 

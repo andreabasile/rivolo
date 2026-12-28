@@ -41,7 +41,7 @@ export default defineMessages(
     filter_active: 'Active', filter_inactive: 'Inactive', filter_stalled: 'Stalled', filter_stalled_uploading: 'Stalled uploading', filter_stalled_downloading: 'Stalled downloading',
     filter_checking: 'Checking', filter_moving: 'Moving', filter_errored: 'Errored',
     issue_none: 'Trackerless', issue_error: 'Tracker error', issue_announce: 'Tracker unreachable', issue_warning: 'Tracker warning',
-    onShown: 'On the {n} torrent listed | On the {n} torrents listed',
+    filterGone: '{name} no longer exists', onShown: 'On the {n} torrent listed | On the {n} torrents listed',
     // selection and bulk actions
     selectTorrents: 'Select torrents', selected: '{n} selected', selectAll: 'Select all', invert: 'Invert', deselect: 'Deselect', endSelection: 'End selection', selectOne: 'Select {name}',
     start: 'Start', stop: 'Stop', forceStart: 'Force start', removeTorrents: 'Remove torrents',
@@ -98,7 +98,7 @@ export default defineMessages(
     filter_active: 'Attivi', filter_inactive: 'Inattivi', filter_stalled: 'In stallo', filter_stalled_uploading: 'Upload in stallo', filter_stalled_downloading: 'Download in stallo',
     filter_checking: 'In verifica', filter_moving: 'In spostamento', filter_errored: 'Con errori',
     issue_none: 'Senza tracker', issue_error: 'Errore tracker', issue_announce: 'Tracker non raggiungibile', issue_warning: 'Avviso tracker',
-    onShown: 'Sul torrent in elenco | Sui {n} torrent in elenco',
+    filterGone: '{name} non esiste più', onShown: 'Sul torrent in elenco | Sui {n} torrent in elenco',
     selectTorrents: 'Seleziona torrent', selected: '{n} selezionato | {n} selezionati', selectAll: 'Seleziona tutti', invert: 'Inverti', deselect: 'Deseleziona', endSelection: 'Termina selezione', selectOne: 'Seleziona {name}',
     start: 'Avvia', stop: 'Ferma', forceStart: 'Forza avvio', removeTorrents: 'Rimuovi torrent',
     forceStarted: 'Avvio forzato | Avvio forzato per {n} torrent',

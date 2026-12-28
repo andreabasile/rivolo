@@ -94,6 +94,10 @@ async function setPriority(ids: number[], priority: number) {
   if (await attempt(() => post('torrents/filePrio', { hash: torrent.hash, id: ids.join('|'), priority }))) done()
   await Promise.all([reload(), refresh()])
 }
+async function reloadTree() {
+  await reload()
+  openTree()
+}
 /** qBittorrent answers before the rename reaches the file list, so waits (briefly) for the old path to go. */
 async function settle(oldPath: string) {
   for (let i = 0; i < 10; i++) {
@@ -101,6 +105,10 @@ async function settle(oldPath: string) {
     await reload()
     if (!files.value.some((f) => f.name === oldPath || f.name.startsWith(`${oldPath}/`))) break
   }
+  openTree()
+}
+/** Opens the first folders again when a rename left no known one. */
+function openTree() {
   if (![...expanded.value!].some((path) => files.value.some((f) => f.name.startsWith(`${path}/`)))) expanded.value = reactive(initiallyExpanded(tree.value))
 }
 
@@ -148,15 +156,15 @@ function startBulkRename(ids: number[]) {
   renaming.value = ids
   targets.value = null
 }
-async function onRenamed(oldPath: string) {
+async function onRenamed() {
   renaming.value = null
   stop()
-  await settle(oldPath)
+  await reloadTree()
 }
 </script>
 
 <template>
-  <LoadState v-if="!loaded" :failed />
+  <LoadState v-if="!loaded" :failed @retry="reload" />
   <p v-else-if="!files.length" class="muted">{{ t(torrent.has_metadata ? 'common.loading' : 'detail.noMetadata') }}</p>
   <div v-else class="files" :class="{ selecting }">
     <div class="row tools">
@@ -210,7 +218,7 @@ async function onRenamed(oldPath: string) {
     <MenuItem :icon="Copy" :label="t('detail.copyPath')" @click="copyPaths" />
     <MenuItem :icon="Link" :label="t('detail.copyLink')" :hint="downloadHint" :disabled="!!downloadHint" @click="copyLinks" />
   </Sheet>
-  <BulkRename v-if="renaming" :hash="torrent.hash" :tree :only="renaming" :settle @close="renaming = null" @renamed="onRenamed" />
+  <BulkRename v-if="renaming" :hash="torrent.hash" :tree :only="renaming" :reload="reloadTree" @close="renaming = null" @renamed="onRenamed" />
 </template>
 
 <style scoped>

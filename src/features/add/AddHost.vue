@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { appPrefs } from '@/lib/app-prefs'
 import { t } from '@/lib/i18n'
 import AddSheet from './AddSheet.vue'
-import { addRequest, openAdd } from './index'
+import { addRequest, openAdd, startedFromLink } from './index'
 import { isSource, splitSources } from './sources'
 
 const dragging = ref(false)
@@ -53,6 +54,13 @@ function onPaste(e: ClipboardEvent) {
 
 const listeners = { dragover: onDragOver, dragleave: onDragLeave, drop: onDrop, paste: onPaste } as unknown as Record<string, EventListener>
 onMounted(() => Object.entries(listeners).forEach(([type, run]) => window.addEventListener(type, run)))
+const router = useRouter()
+onMounted(async () => {
+  if (!startedFromLink) return
+  await router.isReady()
+  // One more history entry, so that back closes the sheet instead of leaving the app.
+  if (addRequest.value) await router.push({ path: '/', force: true })
+})
 onUnmounted(() => Object.entries(listeners).forEach(([type, run]) => window.removeEventListener(type, run)))
 </script>
 

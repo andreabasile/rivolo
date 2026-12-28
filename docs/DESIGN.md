@@ -25,3 +25,11 @@ One person, standing up, phone in one hand, wanting an answer in two seconds: *i
 - Every view handles loading, empty, error, and very long content. Empty states say what to do next.
 - Icons: `lucide-vue-next`, individually imported. No emoji.
 - Copy: plain, short, sentence case; Italian and English both native, not literal.
+
+## Conventions across areas
+- Form sheets end with one full-width primary button. Closing is the X, the backdrop, Escape or back. Only `ask()` confirmations have Cancel.
+- Unsaved edits on a page use the save bar: count, Discard, Save.
+- Failed loads show `Empty` with a Retry button; background refresh failures stay silent.
+- A menu of actions is always `Ellipsis`; the More screen in the navigation is `Menu`. Filter this list is `Search`; find new torrents is `Globe`; filters are `SlidersHorizontal`.
+- Page section titles are `h3`. Units sit inside the field, on the right.
+- A torrent state has one name everywhere: the `state` strings of `torrents.ts`.

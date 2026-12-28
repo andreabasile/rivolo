@@ -10,6 +10,7 @@ import type { Entry } from './feeds'
 const { entry } = defineProps<{ entry: Entry }>()
 const article = computed(() => entry.article)
 const link = computed(() => article.value.link?.trim() ?? '')
+const description = computed(() => article.value.description ?? '')
 const torrent = computed(() => article.value.torrentURL?.trim() ?? '')
 
 // The frame cannot see our stylesheet, so it is rebuilt when the theme changes.
@@ -18,10 +19,11 @@ const observer = new MutationObserver(() => { theme.value = document.documentEle
 observer.observe(document.documentElement, { attributeFilter: ['data-theme'] })
 onUnmounted(() => observer.disconnect())
 
+// Depends on strings only: every reload brings new article objects, and a new srcdoc reloads the frame.
 const srcdoc = computed(() => {
   const css = getComputedStyle(document.documentElement)
   const token = (name: string) => css.getPropertyValue(name)
-  return article.value.description && articleDocument(article.value.description, isHttp(link.value) ? link.value : '', {
+  return description.value && articleDocument(description.value, isHttp(link.value) ? link.value : '', {
     text: token('--text'), muted: token('--muted'), line: token('--line'), surface: token('--surface'), link: token('--brand'),
     scheme: theme.value === 'dark' ? 'dark' : 'light', font: token('--font'), size: '15px',
   }, t('rss.image'))
@@ -41,8 +43,9 @@ const srcdoc = computed(() => {
       </div>
       <p v-if="link && !isHttp(link)" class="muted small">{{ t('rss.blockedLink') }}</p>
     </header>
+    <!-- Keyed by content: navigating an existing frame would add a browser history entry. -->
     <!-- Untrusted HTML: never add allow-scripts, allow-same-origin, allow-forms or allow-top-navigation. -->
-    <iframe v-if="srcdoc" :key="entry.key + theme" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc :title="t('rss.articleBody')" />
+    <iframe v-if="srcdoc" :key="srcdoc" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" :srcdoc :title="t('rss.articleBody')" />
     <p v-else class="muted">{{ t('rss.noDescription') }}</p>
   </article>
 </template>

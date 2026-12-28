@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Torrent } from '@/lib/types'
-import { common, possible, shareMode, tagsOf } from './selection'
+import { common, possible, shareMode, tagsOf, typedLabel } from './selection'
 
 const torrent = (patch: Partial<Torrent>) => ({ state: 'stalledUP', force_start: false, ...patch }) as Torrent
 
@@ -20,6 +20,14 @@ it('offers only the state changes that do something', () => {
 it('splits tags', () => {
   expect(tagsOf({ tags: '' })).toEqual([])
   expect(tagsOf({ tags: 'a, b c' })).toEqual(['a', 'b c'])
+})
+
+it('applies exactly the typed label', () => {
+  const labels = ['rev Anime TV', 'TV']
+  expect(typedLabel(' TV ', labels)).toEqual({ name: 'TV', isNew: false })
+  expect(typedLabel('Anime', labels)).toEqual({ name: 'Anime', isNew: true })
+  expect(typedLabel('tv', labels)).toEqual({ name: 'tv', isNew: true })
+  expect(typedLabel('  ', labels)).toBeUndefined()
 })
 
 it('reads the share limit mode', () => {

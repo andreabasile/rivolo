@@ -30,9 +30,10 @@ async function reload(hashes: string[]) {
 /** Runs a mutation, confirms it with a toast and brings the store up to date. */
 export async function act(run: () => Promise<unknown>, success?: string): Promise<boolean> {
   busy.value = true
+  const targets = actionTargets.value
   const ok = await attempt(run, success)
   await refresh()
-  if (ok && actionTargets.value.length) await reload(actionTargets.value)
+  if (ok && targets.length) await reload(targets)
   busy.value = false
   return ok
 }

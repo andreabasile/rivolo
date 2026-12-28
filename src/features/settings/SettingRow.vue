@@ -5,7 +5,7 @@ import { appPrefs } from '@/lib/app-prefs'
 import { t } from '@/lib/i18n'
 import PathInput from '@/ui/PathInput.vue'
 import Toggle from '@/ui/Toggle.vue'
-import NumberInput from './controls/NumberInput.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 import SecretInput from './controls/SecretInput.vue'
 import { blockedBy, change, read, validate } from './draft'
 import { byKey, type Build, type Entry } from './schema'
@@ -79,7 +79,7 @@ const hidden = computed(() => entry.readonly && !appPrefs.value[entry.key])
           </select>
           <template v-else-if="entry.type === 'number'">
             <button v-if="entry.random" type="button" class="btn" :disabled @click="randomPort">{{ t('settings.random') }}</button>
-            <NumberInput :id v-model="value" class="field" :scale="entry.scale" :special="entry.special" :decimal="entry.decimal" :unit="entry.unit" :placeholder :disabled :invalid="!!error" />
+            <UnitInput :id v-model="value" :scale="entry.scale" :special="entry.special" :min="entry.min" :max="entry.max" :decimal="entry.decimal || !!entry.scale" :unit="entry.unit" :placeholder :disabled :invalid="!!error" />
           </template>
           <input v-else-if="entry.type === 'time'" :id v-model="time" class="input num" type="time" required :disabled />
           <PathInput v-else-if="entry.type === 'path'" :id v-model="value" :mode="entry.files ? 'all' : 'dirs'" :placeholder :disabled :aria-invalid="!!error || undefined" />
@@ -110,7 +110,7 @@ const hidden = computed(() => entry.readonly && !appPrefs.value[entry.key])
 .inline .text { flex: 1; min-width: 0; padding: 0; }
 .inline .control { flex-direction: row; gap: var(--s2); flex: none; width: 160px; }
 .inline .control:has(.btn) { width: auto; }
-.inline .field { width: 160px; }
+.inline .control:has(.btn) > :last-child { width: 160px; }
 .inline.wide { flex-direction: column; align-items: stretch; gap: 6px; }
 .inline.wide .text { padding-top: 6px; }
 .text:not(:has(.label)) { padding: 0; }
@@ -122,18 +122,18 @@ select:disabled, textarea:disabled, input:disabled { opacity: 0.45; }
 .link { display: flex; align-items: center; min-height: var(--tap); }
 .link, .more { text-decoration: none; }
 .link:hover, .more:hover { text-decoration: underline; }
-.more { display: inline-flex; align-items: center; min-height: 32px; }
-.doc { display: grid; place-items: center; flex: none; width: 36px; height: calc(var(--tap) + 8px); margin-right: -8px; color: var(--muted); }
+.more { display: inline-flex; align-items: center; min-height: var(--tap); }
+.doc { display: grid; place-items: center; flex: none; width: var(--tap); height: calc(var(--tap) + 8px); margin-right: -12px; color: var(--muted); }
 .doc svg { width: 18px; height: 18px; }
 @media (hover: hover) { .doc:hover { color: var(--text); } }
 @media (max-width: 1023px) {
   .inline:has(.btn) { flex-direction: column; align-items: stretch; gap: 6px; }
   .inline:has(.btn) .text { padding-top: 6px; }
-  .inline:has(.btn) .field { flex: 1; }
+  .inline .control:has(.btn) > :last-child { flex: 1; }
 }
 @media (min-width: 1024px) {
   .textarea { font-size: 13px; }
-  .inline .control, .inline .field { width: 180px; }
+  .inline .control { width: 180px; }
   .inline.wide { flex-direction: row; align-items: center; gap: var(--s4); }
   .inline.wide .text { padding: 0; }
   .inline.wide .control { width: 280px; }

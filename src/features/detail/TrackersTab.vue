@@ -98,7 +98,7 @@ function copyUrls(urls: string[]) {
 </script>
 
 <template>
-  <LoadState v-if="!loaded" :failed />
+  <LoadState v-if="!loaded" :failed @retry="reload" />
   <div v-else :class="{ selecting }">
     <div class="row tools">
       <button type="button" class="btn" @click="add"><Plus aria-hidden="true" />{{ t('common.add') }}</button>
@@ -127,7 +127,7 @@ function copyUrls(urls: string[]) {
     </template>
 
     <section v-if="sources.length">
-      <h2>{{ t('detail.otherSources') }}</h2>
+      <h3>{{ t('detail.otherSources') }}</h3>
       <ul class="list">
         <li v-for="x in sources" :key="x.url" class="source num">
           <span class="grow"><span>{{ x.name }}</span> <span class="muted small">{{ t(`detail.about${x.name}`) }}</span><span v-if="x.msg" class="muted small message">{{ x.msg }}</span></span>

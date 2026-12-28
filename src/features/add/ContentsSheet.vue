@@ -102,8 +102,8 @@ const save = () => attempt(() => download('torrents/saveMetadata', { source }, `
               <span class="grow">{{ t('add.allFiles') }}</span>
             </label>
           </li>
-          <li v-for="{ node, priority, all, some } in rows" :key="node.path" class="row file" :style="{ paddingLeft: `${filter ? 0 : Math.min(node.depth, 6) * 16}px` }">
-            <input :id="`file-${node.path}`" type="checkbox" :aria-label="node.name" :checked="all" :indeterminate.prop="some" :disabled="locked" @change="setPriority(node, all ? priorities.skip : priorities.normal)" />
+          <li v-for="{ node, priority, all, some } in rows" :key="node.path" class="row file" :style="{ paddingLeft: `${filter ? 0 : Math.min(node.depth, 6) * 12}px` }">
+            <label class="check"><input :id="`file-${node.path}`" type="checkbox" :aria-label="node.name" :checked="all" :indeterminate.prop="some" :disabled="locked" @change="setPriority(node, all ? priorities.skip : priorities.normal)" /></label>
             <button v-if="node.index < 0" type="button" class="row grow name" :aria-expanded="!closed.has(node.path)" @click="toggleFolder(node.path)">
               <ChevronRight class="muted" :class="{ expanded: !closed.has(node.path) }" aria-hidden="true" />
               <span class="grow"><span class="break">{{ node.name }}</span> <span class="muted small num size">{{ bytes(node.size) }}</span></span>
@@ -131,13 +131,15 @@ const save = () => attempt(() => download('torrents/saveMetadata', { source }, `
 dl { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s4); }
 dd { margin: 0; }
 .error { color: var(--danger); }
-li { min-height: 48px; padding: var(--s1) 0; content-visibility: auto; contain-intrinsic-height: auto 48px; }
-li > label { min-height: 40px; }
-li input[type='checkbox'] { width: 20px; height: 20px; margin: 0 var(--s1) 0 0; flex: none; accent-color: var(--brand); }
-.name { text-align: left; padding: var(--s1) 0; min-height: 40px; align-content: center; }
+li { min-height: 48px; padding: 2px 0; content-visibility: auto; contain-intrinsic-height: auto 48px; }
+li input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--brand); }
+.file { gap: 0; }
+li > label { min-height: var(--tap); cursor: pointer; }
+.check { display: flex; align-items: center; flex: none; width: var(--tap); }
+.name { text-align: left; padding: var(--s1) 0; min-height: var(--tap); align-content: center; }
 .size { display: block; }
 .name svg { width: 16px; height: 16px; margin-left: -4px; transition: transform var(--fast); }
 .name svg.expanded { transform: rotate(90deg); }
-.priority { flex: none; width: 134px; min-height: 40px; padding: 0 var(--s1); border: 0; background: transparent; color: var(--muted); text-align-last: right; }
+.priority { flex: none; field-sizing: content; min-width: var(--tap); max-width: 134px; min-height: var(--tap); margin-left: var(--s2); padding: 0 var(--s1); border: 0; background: transparent; color: var(--muted); text-align-last: right; }
 .priority:focus-visible { outline: 2px solid var(--brand); }
 </style>

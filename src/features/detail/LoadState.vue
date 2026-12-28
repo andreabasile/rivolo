@@ -1,9 +1,15 @@
 <script setup lang="ts">
+import { WifiOff } from 'lucide-vue-next'
 import { t } from '@/lib/i18n'
-/** Before the first answer: loading, or why there is none (polling keeps trying). */
+import Empty from '@/ui/Empty.vue'
+/** Before the first answer: loading, or a way to try again. */
 defineProps<{ failed: boolean }>()
+const emit = defineEmits<{ retry: [] }>()
 </script>
 
 <template>
-  <p class="muted" role="status">{{ t(failed ? 'detail.loadFailed' : 'common.loading') }}</p>
+  <Empty v-if="failed" :icon="WifiOff" :title="t('detail.loadFailed')">
+    <button type="button" class="btn" @click="emit('retry')">{{ t('common.retry') }}</button>
+  </Empty>
+  <p v-else class="muted" role="status">{{ t('common.loading') }}</p>
 </template>

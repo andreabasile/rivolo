@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { systemRoutes } from './features/system/routes'
+import { closeSheetsOnBack } from './ui/sheets'
 
 // Hash history: qBittorrent serves static files only, with no fallback to index.html.
 export const router = createRouter({
@@ -17,3 +18,4 @@ export const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
+closeSheetsOnBack(router)

@@ -28,7 +28,7 @@ export default defineMessages(
     savePath: 'Save files in', savePathEmpty: 'Enter a folder.', savePathHint: 'Files already downloaded are moved there.',
     downloadPath: 'Folder while incomplete', downloadPathHint: 'Leave empty to download straight into the final folder.',
 
-    downloadLimit: 'Download, KiB/s', uploadLimit: 'Upload, KiB/s', unlimitedHint: 'Empty means unlimited.',
+    downloadLimit: 'Download', uploadLimit: 'Upload', unlimitedHint: 'Empty means unlimited.',
     keepMixedLimit: 'Values differ. Leave empty to keep them, 0 for unlimited.',
 
     shareDefault: 'Default', shareDefaultHint: 'Limits of the category, or of qBittorrent',
@@ -84,7 +84,7 @@ export default defineMessages(
     savePath: 'Salva i file in', savePathEmpty: 'Indica una cartella.', savePathHint: 'I file già scaricati vengono spostati lì.',
     downloadPath: 'Cartella durante il download', downloadPathHint: 'Lascia vuoto per scaricare direttamente nella cartella finale.',
 
-    downloadLimit: 'Download, KiB/s', uploadLimit: 'Upload, KiB/s', unlimitedHint: 'Vuoto significa illimitato.',
+    downloadLimit: 'Download', uploadLimit: 'Upload', unlimitedHint: 'Vuoto significa illimitato.',
     keepMixedLimit: 'I valori sono diversi. Lascia vuoto per mantenerli, 0 per illimitato.',
 
     shareDefault: 'Predefiniti', shareDefaultHint: 'Quelli della categoria o di qBittorrent',

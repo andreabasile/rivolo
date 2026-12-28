@@ -28,18 +28,18 @@ it('expands groups, counters and escapes', () => {
 it('renames each file at most once when folders change too', () => {
   const root = tree('old/keep/x.txt', 'old/old 1.txt')
   const all = planRenames(root, previewRenames(allNodes(root), options({ search: 'old', replace: 'new', folders: true })))
-  expect(all.requests).toEqual([
-    { folder: true, oldPath: 'old/keep', newPath: 'new/keep' },
-    { folder: false, oldPath: 'old/old 1.txt', newPath: 'new/new 1.txt' },
+  expect(all.steps.flat()).toEqual([
+    { folder: true, oldPath: 'old/keep', newPath: 'new/keep', files: [0] },
+    { folder: false, oldPath: 'old/old 1.txt', newPath: 'new/new 1.txt', files: [1] },
   ])
   const onlyFolder = planRenames(root, previewRenames(allNodes(root), options({ search: 'old', replace: 'new', folders: true, files: false })))
-  expect(onlyFolder.requests).toEqual([{ folder: true, oldPath: 'old', newPath: 'new' }])
+  expect(onlyFolder.steps).toEqual([[{ folder: true, oldPath: 'old', newPath: 'new', files: [0, 1] }]])
 })
 
 it('reports names that would collide', () => {
   const root = tree('d/a1.txt', 'd/a2.txt', 'd/b.txt')
   const { conflicts } = planRenames(root, previewRenames(allNodes(root), options({ regex: true, search: 'a\\d', replace: 'b' })))
-  expect([...conflicts].sort()).toEqual(['d/a1.txt', 'd/a2.txt', 'd/b.txt'])
+  expect([...conflicts.keys()].sort()).toEqual(['d/a1.txt', 'd/a2.txt', 'd/b.txt'])
 })
 
 it('recognises nodes after a rename', () => {

@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
-import { get, post } from '@/lib/api'
+import { ApiError, get, post } from '@/lib/api'
 import { attempt } from '@/lib/feedback'
+import { t } from '@/lib/i18n'
 
 /** Fields of rss/items?withData=true (qBittorrent 5.3, rss_article.cpp and rss_feed.cpp). */
 export interface Article {
@@ -131,18 +132,34 @@ export const refreshItem = (path: string) => change(() => post('rss/refreshItem'
 /**
  * Renames or moves an item. qBittorrent 5.3 leaves the children of a moved folder registered
  * under their old path, where nothing can reach them, so folders are rebuilt around their feeds.
+ * An existing destination folder is merged into, which is also how an interrupted move resumes.
  */
 export async function moveItem(node: FeedNode, dest: string) {
   if (node.feed) return post('rss/moveItem', { itemPath: node.path, destPath: dest })
-  // Read again: a feed is renamed to its title as soon as it is first fetched.
-  const current = flatten(await get<FeedTree>('rss/items'))
-  const inside = current.filter((n) => n.path !== node.path && isInside(n.path, node.path))
-  await post('rss/addFolder', { path: dest })
-  // Depth-first order: a subfolder is always created before its content is moved.
-  for (const child of inside) {
-    const to = dest + child.path.slice(node.path.length)
-    if (child.feed) await post('rss/moveItem', { itemPath: child.path, destPath: to })
-    else await post('rss/addFolder', { path: to })
+  try {
+    await moveFolder(node.path, dest)
+  } catch (e) {
+    const reason = e instanceof ApiError ? e.message : t('common.networkError')
+    throw new ApiError(e instanceof ApiError ? e.status : 0, `${reason.replace(/\.$/, '')}. ${t('rss.moveInterrupted')}`)
   }
-  await post('rss/removeItem', { path: node.path })
+}
+
+async function moveFolder(from: string, dest: string) {
+  // The tree is read again each round: feeds get renamed to their title when first fetched, and
+  // other clients may add some. Removing a folder deletes its feeds, so it must be seen empty.
+  for (let round = 0; round < 5; round++) {
+    const current = flatten(await get<FeedTree>('rss/items'))
+    if (!current.some((n) => n.path === from && !n.feed)) throw new ApiError(409, t('rss.sourceGoneText'))
+    const inside = current.filter((n) => n.path !== from && isInside(n.path, from))
+    if (round && !inside.some((n) => n.feed)) return post('rss/removeItem', { path: from })
+    const folderExists = (path: string) => current.some((n) => n.path === path && !n.feed)
+    if (!folderExists(dest)) await post('rss/addFolder', { path: dest })
+    // Depth-first order: a subfolder is always created before its content is moved.
+    for (const child of inside) {
+      const to = dest + child.path.slice(from.length)
+      if (child.feed) await post('rss/moveItem', { itemPath: child.path, destPath: to })
+      else if (!folderExists(to)) await post('rss/addFolder', { path: to })
+    }
+  }
+  throw new ApiError(409, t('rss.folderNotEmpty'))
 }

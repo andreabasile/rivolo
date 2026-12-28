@@ -113,7 +113,7 @@ function copyIds(ids: string[]) {
 </script>
 
 <template>
-  <LoadState v-if="!loaded" :failed />
+  <LoadState v-if="!loaded" :failed @retry="reload" />
   <div v-else class="peers" :class="{ selecting }">
     <div class="row tools">
       <button type="button" class="btn" @click="add"><Plus aria-hidden="true" />{{ t('common.add') }}</button>

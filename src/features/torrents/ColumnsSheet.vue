@@ -44,8 +44,7 @@ function reset() {
       <input type="checkbox" @change="toggle(id)" /><span class="grow">{{ label(id) }}</span>
     </label>
     <template #footer>
-      <button type="button" class="btn" @click="reset">{{ t('torrents.resetColumns') }}</button>
-      <button type="button" class="btn primary" @click="$emit('close')">{{ t('common.close') }}</button>
+      <button type="button" class="btn block" @click="reset">{{ t('torrents.resetColumns') }}</button>
     </template>
   </Sheet>
 </template>

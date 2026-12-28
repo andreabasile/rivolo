@@ -18,8 +18,7 @@ const newTier = ref(tier)
       <Field :label="t('detail.tier')" :hint="t('detail.tierHint')"><input v-model.number="newTier" class="input num" type="number" required min="0" max="255" step="1" inputmode="numeric"></Field>
     </form>
     <template #footer>
-      <button type="button" class="btn" @click="emit('close')">{{ t('common.cancel') }}</button>
-      <button form="tracker" class="btn primary">{{ t('common.save') }}</button>
+      <button form="tracker" class="btn primary block">{{ t('common.save') }}</button>
     </template>
   </Sheet>
 </template>

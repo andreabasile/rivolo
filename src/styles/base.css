@@ -9,7 +9,7 @@
   --muted: #5f6368;
   --brand: #356ebf;
   --on-brand: #ffffff;
-  --brand-soft: #e8f1fb;
+  --brand-soft: #eef5fc;
   --down: #1a7f37;
   --up: #0969da;
   --done: #8250df;
@@ -113,13 +113,17 @@ svg.lucide { width: 20px; height: 20px; stroke-width: 1.75; flex: none; }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 ::placeholder { color: var(--muted); opacity: 1; }
 
+/* An outlined square reads as an empty checkbox, not as "stop". */
+svg.lucide-square { fill: currentColor; }
+h1:focus-visible, h2:focus-visible { outline: none; }
+
 /* Plain list: rows split by hairlines, never boxed cards. */
 .list { list-style: none; padding: 0; }
 .list > * { border-bottom: 1px solid var(--line); }
 .list > *:last-child { border-bottom: 0; }
 
 .chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s3);
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 var(--s3);
   border-radius: 999px; background: var(--surface); font-size: 14px; font-weight: 500; white-space: nowrap; flex: none;
 }
 .chip[aria-pressed='true'], .chip[aria-selected='true'] { background: var(--text); color: var(--bg); }

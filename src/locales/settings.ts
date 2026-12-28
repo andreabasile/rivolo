@@ -34,7 +34,7 @@ export default defineMessages(
     movedText: 'The changes were sent, but qBittorrent no longer answers here. Open it at the new address; with Docker or a reverse proxy, update the published port as well.',
     lockedTitle: 'This page is no longer accepted',
     lockedText: 'The changes were saved, but qBittorrent now refuses requests from this address. Try another name or port, or stop qBittorrent and correct the web interface settings in qBittorrent.conf.',
-    unverified: 'The changes were sent, but qBittorrent is not responding: reload the page to check them.',
+    unverified: 'The changes were sent, but qBittorrent did not confirm them. Your edits are still here: press Save to try again.',
     openNew: 'Open the new address',
 
     // validation
@@ -557,7 +557,7 @@ export default defineMessages(
     movedText: 'Le modifiche sono state inviate, ma qBittorrent non risponde più qui. Aprilo al nuovo indirizzo; con Docker o un proxy inverso, aggiorna anche la porta pubblicata.',
     lockedTitle: 'Questa pagina non è più accettata',
     lockedText: 'Le modifiche sono state salvate, ma ora qBittorrent rifiuta le richieste da questo indirizzo. Prova con un altro nome o un’altra porta, oppure ferma qBittorrent e correggi le impostazioni dell’interfaccia web in qBittorrent.conf.',
-    unverified: 'Le modifiche sono state inviate, ma qBittorrent non risponde: ricarica la pagina per verificarle.',
+    unverified: 'Le modifiche sono state inviate, ma qBittorrent non le ha confermate. Sono ancora qui: premi Salva per riprovare.',
     openNew: 'Apri il nuovo indirizzo',
 
     // validation

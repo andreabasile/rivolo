@@ -5,7 +5,7 @@ defineProps<{ title: string; items: { label: string; value: string | number; hin
 
 <template>
   <section>
-    <h2>{{ title }}</h2>
+    <h3>{{ title }}</h3>
     <dl class="list">
       <div v-for="item in items" :key="item.label" class="fact">
         <dt class="grow">

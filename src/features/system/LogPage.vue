@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { Ban, Copy, ScrollText, Trash2 } from 'lucide-vue-next'
+import { Ban, Copy, ScrollText, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { get } from '@/lib/api'
 import { copy } from '@/lib/feedback'
 import { date } from '@/lib/format'
@@ -9,7 +9,9 @@ import { offline } from '@/lib/sync'
 import { ui } from '@/lib/ui-prefs'
 import Empty from '@/ui/Empty.vue'
 import Page from '@/ui/Page.vue'
+import Sheet from '@/ui/Sheet.vue'
 import Tabs from '@/ui/Tabs.vue'
+import Toggle from '@/ui/Toggle.vue'
 import { filterMessages, filterPeers, levelName, levels, type LogMessage, type LogPeer } from './log'
 
 const STEP = 200
@@ -17,6 +19,7 @@ const tab = ref<'messages' | 'blocked'>('messages')
 const query = ref('')
 const limit = ref(STEP)
 const loaded = reactive({ messages: false, blocked: false })
+const choosing = ref(false)
 const failed = ref(false)
 const messages = ref<LogMessage[]>([])
 const peers = ref<LogPeer[]>([])
@@ -67,6 +70,9 @@ const total = computed(() => (tab.value === 'messages' ? messages.value : peers.
 
 const toggleLevel = (type: number) =>
   (ui.logLevels = ui.logLevels.includes(type) ? ui.logLevels.filter((x) => x !== type) : [...ui.logLevels, type].sort((a, b) => a - b))
+const filtered = computed(() => ui.logLevels.length < levels.length)
+/** Rows copy on tap, unless the click just ended a text selection. */
+const copyRow = (text: string) => { if (getSelection()?.isCollapsed ?? true) void copy(text) }
 const copyAll = () => copy(rows.value.map((r) => `${ui.dateFormat === 'auto' ? new Date(r.at * 1000).toLocaleString(lang.value) : date(r.at)}\t${t(`system.${r.tag}`)}\t${r.text}`).join('\n'))
 /** Only empties this view, like the stock WebUI: qBittorrent keeps its log. */
 const clear = () => (tab.value === 'messages' ? (messages.value = []) : (peers.value = []))
@@ -82,48 +88,48 @@ const clear = () => (tab.value === 'messages' ? (messages.value = []) : (peers.v
       <Tabs v-model="tab" class="tabs" :label="t('system.log')" :tabs="[{ id: 'messages', label: t('system.messages') }, { id: 'blocked', label: t('system.blockedIps') }]" />
       <div class="bar">
         <input v-model="query" type="search" class="input" :placeholder="t('system.searchLog')" :aria-label="t('system.searchLog')" autocapitalize="off" autocomplete="off" />
-        <div v-if="tab === 'messages'" class="chips" role="group" :aria-label="t('system.levels')">
-          <button v-for="level in levels" :key="level.type" type="button" class="chip" :aria-pressed="ui.logLevels.includes(level.type)" @click="toggleLevel(level.type)">{{ t(`system.${level.name}`) }}</button>
-        </div>
+        <button v-if="tab === 'messages'" type="button" class="icon-btn" :aria-label="filtered ? t('system.levelsActive', { n: ui.logLevels.length }) : t('system.levels')" :title="t('system.levels')" :aria-pressed="filtered" @click="choosing = true"><SlidersHorizontal /></button>
       </div>
     </template>
-    <p v-if="failed" class="failed small" role="status">{{ t('common.networkError') }}</p>
+    <p v-if="rows.length" class="muted small num count">{{ t('system.logCount', { shown: Math.min(limit, rows.length), total }) }} · {{ t('system.copyHint') }}</p>
     <ol v-if="rows.length" class="list">
-      <li v-for="row in rows.slice(0, limit)" :key="row.id" class="entry">
-        <span class="muted small num time">{{ date(row.at) }}</span>
-        <span class="small tag" :class="row.tag">{{ t(`system.${row.tag}`) }}</span>
-        <span class="break text">{{ row.text }}</span>
-        <button type="button" class="icon-btn muted" :aria-label="t('common.copy')" :title="t('common.copy')" @click="copy(row.copy)"><Copy /></button>
+      <li v-for="row in rows.slice(0, limit)" :key="row.id">
+        <button type="button" class="entry" :title="t('common.copy')" @click="copyRow(row.copy)">
+          <span class="muted small num">{{ date(row.at) }}</span>
+          <span class="small tag" :class="row.tag">{{ t(`system.${row.tag}`) }}</span>
+          <span class="break text">{{ row.text }}</span>
+        </button>
       </li>
     </ol>
-    <p v-if="rows.length" class="muted small count num">
-      {{ t('system.logCount', { shown: Math.min(limit, rows.length), total }) }}
-      <button v-if="rows.length > limit" type="button" class="btn" @click="limit += STEP">{{ t('system.showOlder') }}</button>
-    </p>
-    <p v-else-if="!loaded[tab] && !failed" class="muted">{{ t('common.loading') }}</p>
-    <Empty v-else-if="total" :icon="ScrollText" :title="t('system.noLogMatch')" :text="t('system.noLogMatchHint')" />
-    <Empty v-else-if="!failed" :icon="tab === 'blocked' ? Ban : ScrollText" :title="t(tab === 'blocked' ? 'system.noBlocked' : 'system.noMessages')" :text="t(tab === 'blocked' ? 'system.noBlockedHint' : 'system.noMessagesHint')" />
+    <button v-if="rows.length > limit" type="button" class="btn block older" @click="limit += STEP">{{ t('system.showOlder') }}</button>
+    <Empty v-if="!loaded[tab] && failed" :icon="ScrollText" :title="t('common.networkError')"><button type="button" class="btn" @click="pull">{{ t('common.retry') }}</button></Empty>
+    <p v-else-if="!loaded[tab]" class="muted">{{ t('common.loading') }}</p>
+    <Empty v-else-if="total && !rows.length" :icon="ScrollText" :title="t('system.noLogMatch')" :text="t('system.noLogMatchHint')" />
+    <Empty v-else-if="!total" :icon="tab === 'blocked' ? Ban : ScrollText" :title="t(tab === 'blocked' ? 'system.noBlocked' : 'system.noMessages')" :text="t(tab === 'blocked' ? 'system.noBlockedHint' : 'system.noMessagesHint')" />
+    <Sheet v-if="choosing" :title="t('system.levels')" @close="choosing = false">
+      <div class="list">
+        <Toggle v-for="level in levels" :key="level.type" :model-value="ui.logLevels.includes(level.type)" :label="t(`system.${level.name}`)" @update:model-value="toggleLevel(level.type)" />
+      </div>
+    </Sheet>
   </Page>
 </template>
 
 <style scoped>
-.bar { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
-.entry { display: grid; grid-template-columns: auto 1fr var(--tap); column-gap: var(--s3); align-items: baseline; padding: var(--s3) 0; }
-.entry .text { grid-column: 1 / 3; margin-top: 2px; }
-.entry .icon-btn { grid-area: 1 / 3 / 3; align-self: center; }
-.entry .icon-btn :deep(svg) { width: 16px; height: 16px; }
+.bar { display: flex; align-items: center; gap: var(--s2); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--line); }
+.entry { display: grid; grid-template-columns: auto 1fr; column-gap: var(--s3); align-items: baseline; width: 100%; padding: var(--s3) 0; text-align: left; user-select: text; }
+.text { grid-column: 1 / 3; margin-top: 2px; }
 .tag { font-weight: 600; }
+.normal { color: var(--muted); font-weight: 400; }
 .info { color: var(--up); }
 .warning { color: var(--warn); }
 .critical, .blocked, .banned { color: var(--danger); }
-.failed { color: var(--danger); padding-bottom: var(--s2); }
-.count { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); margin-top: var(--s3); }
+.older { margin-top: var(--s4); }
 @media (min-width: 1024px) {
   .tabs { padding-inline: var(--s5); }
-  .bar { flex-direction: row; align-items: center; padding-inline: var(--s5); }
+  .bar { padding-inline: var(--s5); }
   .bar .input { max-width: 320px; }
-  .entry { grid-template-columns: 190px 90px 1fr var(--tap); padding: 2px 0; align-items: center; }
-  .entry .text { grid-column: auto; margin: 0; }
-  .entry .icon-btn { grid-area: auto; }
+  .entry { grid-template-columns: 190px 90px 1fr; padding: var(--s2) 0; }
+  .text { grid-column: auto; margin: 0; }
 }
+@media (hover: hover) { .entry:hover { background: var(--surface); } }
 </style>

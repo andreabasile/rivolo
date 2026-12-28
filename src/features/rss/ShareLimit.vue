@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { t } from '@/lib/i18n'
 import Field from '@/ui/Field.vue'
+import UnitInput from '@/ui/UnitInput.vue'
 
 /** -2 = global setting, -1 = no limit, anything else is the limit. */
-defineProps<{ label: string; step?: number }>()
+defineProps<{ label: string; unit?: string; decimal?: boolean }>()
 const model = defineModel<number>({ required: true })
-const setValue = (e: Event) => (model.value = Math.max(0, Number((e.target as HTMLInputElement).value) || 0))
+// Negative numbers have a meaning of their own, so typing one is an error.
+const value = computed<number | ''>({ get: () => model.value, set: (v) => { model.value = v === '' ? 0 : v < 0 ? NaN : v } })
 </script>
 
 <template>
@@ -17,11 +20,11 @@ const setValue = (e: Event) => (model.value = Math.max(0, Number((e.target as HT
         <option :value="0">{{ t('rss.custom') }}</option>
       </select>
     </Field>
-    <input v-if="model >= 0" class="input num" type="number" min="0" :step="step ?? 1" inputmode="decimal" :aria-label="`${label}, ${t('rss.value')}`" :value="model" @change="setValue" />
+    <span v-if="!(model < 0)" class="value"><UnitInput v-model="value" :unit :decimal :aria-label="`${label}, ${t('rss.value')}`" /></span>
   </div>
 </template>
 
 <style scoped>
 .limit { display: flex; align-items: flex-end; gap: var(--s2); }
-.limit > input { width: 110px; }
+.value { width: 110px; }
 </style>

@@ -12,18 +12,20 @@ const { hash } = defineProps<{ hash: string }>()
 const emit = defineEmits<{ close: [] }>()
 const rows = ref<{ index: number; hash: string }[] | null>(null)
 const failed = ref(false)
-onMounted(async () => {
+async function load() {
+  failed.value = false
   try {
     rows.value = (await get<string[]>('torrents/pieceHashes', { hash })).map((value, index) => ({ index, hash: value }))
   } catch {
     failed.value = true
   }
-})
+}
+onMounted(load)
 </script>
 
 <template>
   <Sheet :title="t('detail.pieceHashes')" wide @close="emit('close')">
-    <LoadState v-if="!rows" :failed />
+    <LoadState v-if="!rows" :failed @retry="load" />
     <p v-else-if="!rows.length" class="muted">{{ t('detail.noPieceHashes') }}</p>
     <VirtualList v-else v-slot="{ item }" :items="rows" :row-height="44" :item-key="(row) => row.index">
       <div class="row line"><span class="muted num small index">{{ item.index }}</span><span class="mono break">{{ item.hash }}</span></div>

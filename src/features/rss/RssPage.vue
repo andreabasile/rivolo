@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
-import { CopyPlus, Download, Ellipsis, Eraser, FilePlus2, FolderPlus, Newspaper, Pencil, Plus, RefreshCw, Rss, SlidersHorizontal, Trash2, Upload } from 'lucide-vue-next'
+import { CopyPlus, Download, Ellipsis, Eraser, FilePlus2, FolderPlus, ListChecks, Newspaper, Pencil, Plus, RefreshCw, Rss, Trash2, Upload } from 'lucide-vue-next'
 import { useRoute, useRouter } from 'vue-router'
 import { t } from '@/lib/i18n'
 import Empty from '@/ui/Empty.vue'
@@ -127,13 +127,13 @@ const level = computed(() => (desktop.value || view.value.kind === 'home' || vie
     <template #sub><Tabs v-model="tab" class="tabs" :tabs :label="t('rss.sections')" /></template>
 
     <div class="body">
-      <PrefSwitch pref="rss_processing_enabled" :label="t('rss.processing')" :hint="t('rss.processingOff')" />
-      <PrefSwitch v-if="inRules" pref="rss_auto_downloading_enabled" :label="t('rss.auto')" :hint="t('rss.autoOff')" />
+      <PrefSwitch v-if="inRules" pref="rss_auto_downloading_enabled" also="rss_processing_enabled" :label="t('rss.auto')" :hint="t('rss.autoOff')" :also-hint="t('rss.autoNoFeeds')" />
+      <PrefSwitch v-else pref="rss_processing_enabled" :label="t('rss.processing')" :hint="t('rss.processingOff')" />
 
       <template v-if="inRules">
         <p v-if="rulesStatus === 'loading'" class="muted center">{{ t('common.loading') }}</p>
-        <Empty v-else-if="rulesStatus === 'error'" :title="t('rss.loadError')"><button type="button" class="btn" @click="fetchRules">{{ t('common.retry') }}</button></Empty>
-        <Empty v-else-if="!Object.keys(rules).length" :icon="SlidersHorizontal" :title="t('rss.noRules')" :text="t('rss.noRulesText')">
+        <Empty v-else-if="rulesStatus === 'error'" :title="t('rss.rulesError')"><button type="button" class="btn" @click="fetchRules">{{ t('common.retry') }}</button></Empty>
+        <Empty v-else-if="!Object.keys(rules).length" :icon="ListChecks" :title="t('rss.noRules')" :text="t('rss.noRulesText')">
           <button type="button" class="btn primary" @click="open(newRule())">{{ t('rss.newRule') }}</button>
         </Empty>
         <RuleList v-else-if="!desktop" />
@@ -149,7 +149,7 @@ const level = computed(() => (desktop.value || view.value.kind === 'home' || vie
               <RuleMatches :key="ruleName" :name="ruleName" :rule :stale="!!editor?.dirty" />
             </div>
           </template>
-          <div v-else class="pane wide"><Empty :icon="SlidersHorizontal" :title="ruleName ? t('rss.ruleGone') : t('rss.pickRule')" /></div>
+          <div v-else class="pane wide"><Empty :icon="ListChecks" :title="ruleName ? t('rss.ruleGone') : t('rss.pickRule')" /></div>
         </div>
       </template>
 
@@ -204,7 +204,7 @@ const level = computed(() => (desktop.value || view.value.kind === 'home' || vie
       <RuleMatches v-if="ruleTab === 'matches'" :name="ruleName" :rule :stale="!!editor?.dirty" />
     </template>
     <p v-else-if="rulesStatus === 'loading'" class="muted center">{{ t('common.loading') }}</p>
-    <Empty v-else-if="rulesStatus === 'error'" :title="t('rss.loadError')"><button type="button" class="btn" @click="fetchRules">{{ t('common.retry') }}</button></Empty>
+    <Empty v-else-if="rulesStatus === 'error'" :title="t('rss.rulesError')"><button type="button" class="btn" @click="fetchRules">{{ t('common.retry') }}</button></Empty>
     <Empty v-else :title="t('rss.ruleGone')" />
   </Page>
 
