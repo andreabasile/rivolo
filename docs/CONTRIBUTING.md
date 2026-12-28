@@ -1,4 +1,4 @@
-# Working on qbit-minimal
+# Working on rivolo
 
 - Vue 3 `<script setup>`, TypeScript strict, scoped CSS with the shared tokens. No new dependencies.
 - Read `docs/DESIGN.md` first. Shared code: `src/lib` (api, sync store, i18n, format, feedback) and `src/ui`.

@@ -14,7 +14,7 @@ import type { FileNode } from './file-tree'
 const { hash, tree, only, settle } = defineProps<{ hash: string; tree: FileNode; only: number[]; settle: (oldPath: string) => Promise<void> }>()
 const emit = defineEmits<{ close: []; renamed: [oldPath: string] }>()
 
-const KEY = 'qbit-minimal-rename'
+const KEY = 'rivolo-rename'
 const defaults: RenameOptions = { search: '', replace: '', regex: false, matchAll: false, caseSensitive: false, part: 'both', files: true, folders: false, start: 0 }
 const saved = () => {
   try { return JSON.parse(localStorage.getItem(KEY) ?? '{}') } catch { return {} }

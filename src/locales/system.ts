@@ -160,7 +160,7 @@ export default defineMessages(
     translators: 'translators',
     licence: 'Licence',
     licenceText: 'qBittorrent is free software, released under the',
-    uiLicence: 'This interface, qbit-minimal, is an independent project released under the MIT licence.',
+    uiLicence: 'This interface, rivolo, is an independent project released under the MIT licence.',
     dbip: 'Countries of peers come from the free IP to Country Lite database by DB-IP, licensed under Creative Commons Attribution 4.0:',
 
     theme: 'Theme',
@@ -374,7 +374,7 @@ export default defineMessages(
     translators: 'traduttori',
     licence: 'Licenza',
     licenceText: 'qBittorrent è software libero, distribuito con licenza',
-    uiLicence: 'Questa interfaccia, qbit-minimal, è un progetto indipendente distribuito con licenza MIT.',
+    uiLicence: 'Questa interfaccia, rivolo, è un progetto indipendente distribuito con licenza MIT.',
     dbip: 'I paesi dei peer vengono dal database gratuito IP to Country Lite di DB-IP, con licenza Creative Commons Attribuzione 4.0:',
 
     theme: 'Tema',

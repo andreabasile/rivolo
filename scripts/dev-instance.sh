@@ -2,7 +2,7 @@
 # Starts a disposable, seeded qBittorrent for development: scripts/dev-instance.sh [name] [port]
 # Login is bypassed and the port is bound to localhost only.
 set -eu
-name="qbit-minimal-${1:-dev}"; port="${2:-18082}"
+name="rivolo-${1:-dev}"; port="${2:-18082}"
 root="$(cd "$(dirname "$0")/.." && pwd)/.dev/${1:-dev}"
 docker rm -f "$name" >/dev/null 2>&1 || true
 rm -rf "$root"; mkdir -p "$root/config/qBittorrent" "$root/downloads"

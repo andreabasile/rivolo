@@ -6,7 +6,7 @@ import { isInside, nodes } from './feeds'
 import { sourceRoute } from './routes'
 
 defineProps<{ /** path of the open item, '' for Unread */ current?: string }>()
-const KEY = 'qbit-minimal.rss-collapsed'
+const KEY = 'rivolo.rss-collapsed'
 const readCollapsed = (): string[] => {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '[]')

@@ -63,7 +63,7 @@ const links = computed(() => [
             { label: 'zlib', value: info.build.zlib },
           ]" />
           <Facts :title="t('system.interface')" :items="[
-            { label: 'qbit-minimal', value: uiVersion },
+            { label: 'rivolo', value: uiVersion },
             { label: 'WebAPI', value: info.api },
           ]" />
         </div>

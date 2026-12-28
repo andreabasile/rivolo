@@ -1,7 +1,7 @@
 import { reactive, watch } from 'vue'
 import type { SortKey } from './results'
 
-const KEY = 'qbit-minimal-search'
+const KEY = 'rivolo-search'
 const defaults = { sort: 'nbSeeders' as SortKey, desc: true, namesOnly: false }
 
 function load(): Partial<typeof defaults> {

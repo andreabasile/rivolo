@@ -1,7 +1,7 @@
 import { reactive, watch, watchEffect } from 'vue'
 import { post } from './api'
 
-const KEY = 'qbit-minimal'
+const KEY = 'rivolo'
 const defaults = {
   theme: 'auto' as 'auto' | 'light' | 'dark',
   lang: 'auto' as 'auto' | 'en' | 'it',
