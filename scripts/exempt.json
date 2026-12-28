@@ -1,0 +1,16 @@
+{
+  "torrents/count": "sync/maindata already carries every torrent",
+  "torrents/info": "sync/maindata already carries every torrent",
+  "transfer/info": "sync/maindata server_state carries the same data",
+  "app/webapiVersion": "included in app/buildInfo screen only if needed; version is shown from app/version",
+  "transfer/uploadLimit": "covered by transfer/getSpeedLimits",
+  "transfer/downloadLimit": "covered by transfer/getSpeedLimits",
+  "transfer/setUploadLimit": "covered by transfer/setSpeedLimits",
+  "transfer/setDownloadLimit": "covered by transfer/setSpeedLimits",
+  "transfer/speedLimitsMode": "sync/maindata use_alt_speed_limits",
+  "transfer/toggleSpeedLimitsMode": "covered by transfer/setSpeedLimitsMode",
+  "torrents/uploadLimit": "sync/maindata up_limit",
+  "torrents/downloadLimit": "sync/maindata dl_limit",
+  "torrents/categories": "sync/maindata categories",
+  "torrents/tags": "sync/maindata tags"
+}
